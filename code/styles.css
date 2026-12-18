@@ -1,0 +1,44 @@
+.stApp {
+    background: linear-gradient(135deg, #071917 0%, #0f2924 50%, #09151e 100%);
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.hero-banner {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+.hero-title {
+    font-size: 2.0rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #34d399, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.hero-subtitle { color: #cbd5e1; font-size: 0.95rem; margin-top: 4px; }
+.glass-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+.urdu-card {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 14px;
+    padding: 18px;
+    direction: rtl;
+    text-align: right;
+    font-size: 1.15rem;
+    line-height: 1.9;
+}
+.badge-emergency { background: #ef4444; color: #fff; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+.badge-routine { background: #10b981; color: #0f172a; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+.stButton > button {
+    background: linear-gradient(90deg, #059669, #d97706);
+    color: white; border: none; border-radius: 10px; padding: 0.65rem 1.5rem; font-weight: 600; width: 100%;
+}
