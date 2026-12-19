@@ -21,7 +21,7 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-# 2. BILINGUAL UI LABELS (NO TECHNICAL JARGON, DEFAULTS TO URDU)
+# 2. BILINGUAL UI LABELS (FARMER-FRIENDLY, DEFAULTS TO URDU)
 UI = {
     "Urdu": {
         "title": "کسان دوست (Kisan-Dost)",
@@ -37,6 +37,7 @@ UI = {
         "btn_photo": "📸 پتے / فصل کی تصویر",
         "query_lbl": "فصل کا مسئلہ یہاں دیکھیں یا خود لکھیں:",
         "run_btn": "🌾 زرعی مشورہ حاصل کریں",
+        "spinner": "موسم اور سرکاری ہدایات کے مطابق مشورہ تیار ہو رہا ہے...",
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
         "clarify_sub": "آپ کی پچھلی معلومات محفوظ ہیں۔ نیچے جواب لکھ کر دوبارہ بٹن دبائیں:",
         "reply_btn": "🔄 جواب جمع کریں اور مشورہ دیکھیں",
@@ -58,6 +59,7 @@ UI = {
         "btn_photo": "📸 Upload Crop Photo",
         "query_lbl": "Review or describe your crop problem below:",
         "run_btn": "🌾 Get Crop & Weather Advice",
+        "spinner": "Preparing weather-aware advice from verified Punjab Agriculture guidelines...",
         "clarify_head": "⚠️ Quick Clarification Needed: Answer 2–3 Questions First",
         "clarify_sub": "Your previous message is saved. Answer below to get exact advice:",
         "reply_btn": "🔄 Submit Answers & Get Advice",
@@ -67,7 +69,7 @@ UI = {
     },
 }
 
-# CROP -> DISEASE CATALOG (VISIBLE DIRECTLY IN UI)
+# CROP -> DISEASE CATALOG
 CROP_CATALOG = {
     "🌾 گندم (Wheat)": {
         "گندم کا پیلا کنگی / Yellow Rust": "Meri gandum ki fasal ke patton par peela powder aur dhariyan ban rahi hain.",
@@ -99,7 +101,7 @@ for key, val in {
     if key not in st.session_state:
         st.session_state[key] = val
 
-# 4. SIDEBAR (GROQ KEY, ACTIVE FREE MODEL SELECTOR, DISTRICT, PDF & OFFLINE HTML)
+# 4. SIDEBAR
 with st.sidebar:
     st.header("⚙️ Settings / ترتیبات")
     default_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
@@ -130,6 +132,7 @@ with st.sidebar:
     st.divider()
     district = st.selectbox("📍 Select District / ضلع", list(PUNJAB_DISTRICTS.keys()))
     force_offline = st.toggle("📡 Village Offline Mode (No Internet)", value=False)
+    judge_mode = st.toggle("👨‍⚖️ Show Technical RAG Details (For Judges)", value=False)
 
     st.divider()
     st.subheader("📄 Upload Govt Crop PDF")
@@ -235,7 +238,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. CROP & DISEASE SELECTION BUTTONS (VISIBLE ON MAIN SCREEN)
+# 8. CROP & DISEASE SELECTION BUTTONS
 st.subheader(T["crop_sec"])
 crop_cols = st.columns(4)
 for idx, crop_name in enumerate(CROP_CATALOG.keys()):
@@ -295,7 +298,7 @@ if st.session_state.active_mode == "voice":
         if force_offline or not groq_api_key:
             st.warning("Voice transcription requires internet + Groq API Key.")
         else:
-            with st.spinner("Transcribing with Groq Whisper..."):
+            with st.spinner("آواز کو تحریر میں بدلا جا رہا ہے..."):
                 try:
                     stt_res = transcribe_voice_note(groq_api_key, audio_note.getvalue(), stt_model=stt_model)
                     st.session_state.query_text = stt_res["transcribed_text"]
@@ -315,7 +318,7 @@ elif st.session_state.active_mode == "photo":
             if force_offline or not groq_api_key:
                 st.warning("Photo inspection requires internet + Groq API Key.")
             elif st.button("🔍 تصویر چیک کریں / Analyze Photo", type="primary"):
-                with st.spinner("Inspecting photo with Groq Vision..."):
+                with st.spinner("تصویر کا معائنہ کیا جا رہا ہے..."):
                     try:
                         vis_obs = analyze_crop_photo(groq_api_key, photo_file.getvalue(), vision_model=vision_model)
                         if "UNCLEAR_IMAGE" in vis_obs:
@@ -327,7 +330,7 @@ elif st.session_state.active_mode == "photo":
                     except Exception as e:
                         st.error(f"Vision error: {e}")
 
-# 10. EDITABLE QUERY BOX & RUN BUTTON
+# 10. EDITABLE QUERY BOX & RUN BUTTON (CLEAN SPINNER, NO BLUE PROGRESS BAR)
 edited_query = st.text_area(
     T["query_lbl"],
     value=st.session_state.query_text,
@@ -335,24 +338,44 @@ edited_query = st.text_area(
     placeholder="مثال: میری گندم کے پتوں پر پیلی دھاریاں ہیں / My wheat leaves have yellow stripes...",
 )
 
+class SilentTracker:
+    def write(self, *args, **kwargs):
+        pass
+    def progress(self, *args, **kwargs):
+        pass
+
 def trigger_pipeline(input_str: str):
     st.session_state.query_text = input_str
     if force_offline or not groq_api_key:
         st.session_state.workflow_out = offline_fallback(input_str, weather_info, uploaded_pdfs=govt_pdfs)
     else:
-        progress = st.progress(5)
-        with st.status("Running 5-Stage Agentic & Corrective RAG Workflow...", expanded=True) as status_box:
-            out = run_5_stage_workflow(
-                api_key=groq_api_key,
-                query_text=input_str,
-                district=district,
-                weather_info=weather_info,
-                status_box=status_box,
-                progress_bar=progress,
-                model_name=selected_model,
-                govt_pdfs=govt_pdfs,
-            )
-            status_box.update(label="✅ Workflow Complete!", state="complete", expanded=False)
+        with st.spinner(T["spinner"]):
+            if judge_mode:
+                progress = st.progress(5)
+                with st.status("Running 5-Stage Agentic & Corrective RAG Workflow...", expanded=True) as status_box:
+                    out = run_5_stage_workflow(
+                        api_key=groq_api_key,
+                        query_text=input_str,
+                        district=district,
+                        weather_info=weather_info,
+                        status_box=status_box,
+                        progress_bar=progress,
+                        model_name=selected_model,
+                        govt_pdfs=govt_pdfs,
+                    )
+                    status_box.update(label="✅ Workflow Complete!", state="complete", expanded=False)
+            else:
+                dummy = SilentTracker()
+                out = run_5_stage_workflow(
+                    api_key=groq_api_key,
+                    query_text=input_str,
+                    district=district,
+                    weather_info=weather_info,
+                    status_box=dummy,
+                    progress_bar=dummy,
+                    model_name=selected_model,
+                    govt_pdfs=govt_pdfs,
+                )
         st.session_state.workflow_out = out
 
 if st.button(T["run_btn"], type="primary", use_container_width=True):
@@ -393,18 +416,40 @@ if out:
                 st.warning("براہ کرم پہلے اپنا جواب لکھیں۔")
 
     elif out.get("status") == "COMPLETE":
-        grade = out.get("retrieval_grade", "CORRECT").upper()
-        pill = "pill-correct" if grade == "CORRECT" else ("pill-ambiguous" if grade == "AMBIGUOUS" else "pill-incorrect")
-        st.markdown(
-            f"""
-            <div class="result-card">
-                <span class="{pill}">CRAG GRADE: {grade}</span> &nbsp;
-                <span class="pill-ambiguous">SEVERITY: {out.get("severity_level", "MODERATE")}</span>
-                <p style="margin-top:10px; margin-bottom:0;"><strong>CRAG Verification:</strong> {out.get("correction_note", "")}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        sev = out.get("severity_level", "MODERATE").upper()
+        if "HIGH" in sev:
+            sev_badge = "🚨 فوری توجہ درکار (Urgent Action Needed)"
+            sev_pill = "pill-incorrect"
+        elif "MODERATE" in sev:
+            sev_badge = "⚠️ درمیانہ خطرہ — بروقت احتیاط کریں (Moderate Risk)"
+            sev_pill = "pill-ambiguous"
+        else:
+            sev_badge = "✅ معمول کی دیکھ بھال (Routine Care)"
+            sev_pill = "pill-correct"
+
+        # Farmer-friendly urgency banner (Technical CRAG details shown ONLY if judge_mode is ON)
+        if judge_mode:
+            grade = out.get("retrieval_grade", "CORRECT").upper()
+            pill = "pill-correct" if grade == "CORRECT" else ("pill-ambiguous" if grade == "AMBIGUOUS" else "pill-incorrect")
+            st.markdown(
+                f"""
+                <div class="result-card">
+                    <span class="{sev_pill}">{sev_badge}</span> &nbsp;
+                    <span class="{pill}">CRAG GRADE: {grade}</span>
+                    <p style="margin-top:10px; margin-bottom:0;"><strong>CRAG Verification:</strong> {out.get("correction_note", "")}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f"""
+                <div class="result-card" style="text-align:center;">
+                    <span class="{sev_pill}" style="font-size:0.95rem; padding:6px 16px;">{sev_badge}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
         left_col, right_col = st.columns(2)
         with left_col:
@@ -424,8 +469,9 @@ if out:
                 unsafe_allow_html=True,
             )
 
-            with st.expander("📚 View Grounded VectorStore Evidence"):
-                st.code(out.get("raw_docs", ""), language="text")
+            if judge_mode:
+                with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
+                    st.code(out.get("raw_docs", ""), language="text")
 
         with right_col:
             st.subheader(T["urdu_head"])
