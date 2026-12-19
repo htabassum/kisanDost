@@ -11,7 +11,7 @@ from workflow import (
 
 # 1. PAGE CONFIG & CLEAN CSS
 st.set_page_config(
-    page_title="Kisan-Dost | کسان دوست",
+    page_title="کسان دوست | Kisan-Dost",
     page_icon="🌾",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -21,51 +21,77 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-# 2. BILINGUAL UI LABELS (ENGLISH / URDU FOR LOCAL KISAN)
+# 2. BILINGUAL UI LABELS (NO TECHNICAL JARGON, DEFAULTS TO URDU)
 UI = {
-    "English": {
-        "title": "Kisan-Dost (کسان دوست)",
-        "subtitle": "Grounded Punjab Agriculture Extension & Post-Harvest Advisor • Zero-Hallucination CRAG",
-        "lang": "🌐 Select Language / زبان منتخب کریں",
-        "district": "📍 Select Punjab District / Zone",
-        "step1": "Step 1: Choose Input Method (Text, Voice, Photo, or Preset)",
-        "btn_text": "⌨️ Write Text",
-        "btn_voice": "🎙️ Speak Voice Note",
-        "btn_photo": "📸 Upload Crop Photo",
-        "btn_preset": "⚡ Quick Crop Presets",
-        "step2": "Step 2: Review & Run Grounded AI Diagnosis",
-        "run_btn": "🚀 Get Weather-Aware Crop Advisory",
-        "clarify_head": "⚠️ Stage 1 Ambiguity Gate: Please Answer 2–3 Quick Questions First",
-        "clarify_sub": "Your original message is saved. Answer below to complete the diagnosis:",
-        "reply_btn": "🔄 Submit Answers & Complete Diagnosis",
-        "brief_head": "📋 Agronomist Brief (English)",
-        "urdu_head": "🇵🇰 Kisan Action Plan (اردو & Roman Urdu)",
-        "slip_head": "🧾 Khad-Shop Generic Salt Buying Slip (Stop Dealer Markups)",
-    },
-    "اردو (Urdu)": {
+    "Urdu": {
         "title": "کسان دوست (Kisan-Dost)",
         "subtitle": "پنجاب محکمہ زراعت اور بعد از برداشت مشاورتی ایجنٹ • مستند اور محفوظ رہنمائی",
-        "lang": "🌐 زبان منتخب کریں / Select Language",
-        "district": "📍 اپنا ضلع / زرعی زون منتخب کریں",
-        "step1": "پہلا مرحلہ: فصل کا مسئلہ بتانے کا طریقہ منتخب کریں",
+        "wind_lbl": "تیز ہوا (Wind)",
+        "rain_lbl": "متوقع بارش (Rain)",
+        "temp_lbl": "زیادہ درجہ حرارت (72h)",
+        "crop_sec": "فصل اور بیماری منتخب کریں (Select Crop & Disease)",
+        "disease_lbl": "اس فصل کا مسئلہ / بیماری منتخب کریں:",
+        "input_sec": "اپنا مسئلہ بتانے کا طریقہ منتخب کریں (Choose Input Method)",
         "btn_text": "⌨️ لکھ کر بتائیں",
-        "btn_voice": "🎙️ آواز ریکارڈ کریں",
-        "btn_photo": "📸 پتے یا فصل کی تصویر لگائیں",
-        "btn_preset": "⚡ فوری نمونہ منتخب کریں",
-        "step2": "دوسرا مرحلہ: تفصیل چیک کریں اور مشورہ حاصل کریں",
-        "run_btn": "🚀 موسم کے مطابق زرعی مشورہ حاصل کریں",
+        "btn_voice": "🎙️ اردو / پنجابی آواز",
+        "btn_photo": "📸 پتے / فصل کی تصویر",
+        "query_lbl": "فصل کا مسئلہ یہاں دیکھیں یا خود لکھیں:",
+        "run_btn": "🌾 زرعی مشورہ حاصل کریں",
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
         "clarify_sub": "آپ کی پچھلی معلومات محفوظ ہیں۔ نیچے جواب لکھ کر دوبارہ بٹن دبائیں:",
-        "reply_btn": "🔄 جواب جمع کریں اور مکمل مشورہ دیکھیں",
+        "reply_btn": "🔄 جواب جمع کریں اور مشورہ دیکھیں",
         "brief_head": "📋 زرعی ماہر کی رپورٹ (English)",
         "urdu_head": "🇵🇰 کسان کے لیے عملی ہدایات (اردو / Roman Urdu)",
         "slip_head": "🧾 کھاد اور زرعی ادویات کی پرچی (اصل سالٹ کا نام)",
     },
+    "English": {
+        "title": "Kisan-Dost (کسان دوست)",
+        "subtitle": "Grounded Punjab Agriculture Extension & Post-Harvest Advisor • Zero-Hallucination CRAG",
+        "wind_lbl": "Max Wind (72h)",
+        "rain_lbl": "Expected Rain",
+        "temp_lbl": "Max Temp (72h)",
+        "crop_sec": "Select Crop & Disease",
+        "disease_lbl": "Select the issue or disease for this crop:",
+        "input_sec": "Choose Input Method",
+        "btn_text": "⌨️ Write Text",
+        "btn_voice": "🎙️ Speak Voice Note",
+        "btn_photo": "📸 Upload Crop Photo",
+        "query_lbl": "Review or describe your crop problem below:",
+        "run_btn": "🌾 Get Crop & Weather Advice",
+        "clarify_head": "⚠️ Quick Clarification Needed: Answer 2–3 Questions First",
+        "clarify_sub": "Your previous message is saved. Answer below to get exact advice:",
+        "reply_btn": "🔄 Submit Answers & Get Advice",
+        "brief_head": "📋 Agronomist Brief (English)",
+        "urdu_head": "🇵🇰 Kisan Action Plan (اردو & Roman Urdu)",
+        "slip_head": "🧾 Khad-Shop Generic Salt Buying Slip (Stop Dealer Markups)",
+    },
 }
 
-# 3. SESSION STATE
+# CROP -> DISEASE CATALOG (VISIBLE DIRECTLY IN UI)
+CROP_CATALOG = {
+    "🌾 گندم (Wheat)": {
+        "گندم کا پیلا کنگی / Yellow Rust": "Meri gandum ki fasal ke patton par peela powder aur dhariyan ban rahi hain.",
+        "یوریا کھاد اور آبپاشی / Urea & Heat": "Garmi zyada ho rahi hai, kya gandum ko urea khad aur pani lagana chahiye?",
+    },
+    "🌿 کپاس (Cotton)": {
+        "کپاس کا مروڑ روگ / Leaf Curl Virus": "Kapas ke pattay upar ko mur rahe hain aur ragen moti ho rahi hain.",
+        "سفید مکھی کا حملہ / Whitefly Attack": "Kapas ke patton ke neeche sufaid makhi bohat zyada ho gayi hai.",
+    },
+    "🍚 چاول (Rice)": {
+        "چاول کی سنڈی / Rice Stem Borer": "Dhan (chawal) ke podon ki darmiyani konpal sookh rahi hai aur sunndi lagi hai.",
+        "بارش سے پہلے کٹائی / Pre-Rain Harvest": "Agle 2 din mein barish ka imkan hai, chawal ki katai aur safai kaise karein?",
+    },
+    "🥭 پھل و سبزیاں (Fruits & Veg)": {
+        "شدید گرمی میں پھل/سبزی بچاؤ / Heat Spoilage": "Garmi bohat zyada hai, tamatar aur aam mandi le jatay huay kharab ho rahe hain.",
+        "آم کا انتھراکنوز اور پھل کی مکھی / Mango (PDF)": "Multan ke Chaunsa aam ke bagh mein anthracnose aur fruit fly ka masla hai.",
+        "مبہم سوال ٹیسٹ / Vague Input Test": "Meri fasal ke pattay ajeeb ho rahe hain.",
+    },
+}
+
+# 3. SESSION STATE (DEFAULT LANGUAGE = URDU)
 for key, val in {
-    "ui_lang": "English",
+    "ui_lang": "Urdu",
+    "selected_crop": "🌾 گندم (Wheat)",
     "active_mode": "text",
     "query_text": "",
     "workflow_out": None,
@@ -73,17 +99,9 @@ for key, val in {
     if key not in st.session_state:
         st.session_state[key] = val
 
-# 4. SIDEBAR (LANGUAGE, GROQ API KEY, MODEL NAME INPUT, DISTRICT, PDF & OFFLINE HTML)
+# 4. SIDEBAR (GROQ KEY, MODEL SELECTOR, DISTRICT, PDF & OFFLINE HTML)
 with st.sidebar:
-    st.session_state.ui_lang = st.radio(
-        UI[st.session_state.ui_lang]["lang"],
-        ["English", "اردو (Urdu)"],
-        horizontal=True,
-    )
-    T = UI[st.session_state.ui_lang]
-
-    st.divider()
-    st.header("⚙️ Groq & Model Configuration")
+    st.header("⚙️ Settings / ترتیبات")
     default_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
     groq_api_key = st.text_input(
         "🔑 Groq API Key",
@@ -93,7 +111,7 @@ with st.sidebar:
     )
 
     model_choice = st.selectbox(
-        "🧠 Select Reasoning Model",
+        "🧠 Select AI Model",
         [
             "llama-3.3-70b-versatile",
             "llama-3.1-8b-instant",
@@ -102,26 +120,25 @@ with st.sidebar:
         ],
     )
     if model_choice == "Custom Model Name...":
-        selected_model = st.text_input("✏️ Type Groq Model Name", value="llama-3.3-70b-versatile")
+        selected_model = st.text_input("✏️ Type Model Name", value="llama-3.3-70b-versatile")
     else:
         selected_model = model_choice
 
-    vision_model = st.text_input("👁️ Vision Model Name", value="meta-llama/llama-4-scout-17b-16e-instruct")
-    stt_model = st.text_input("🎙️ Voice STT Model Name", value="whisper-large-v3")
+    vision_model = st.text_input("👁️ Vision Model", value="meta-llama/llama-4-scout-17b-16e-instruct")
+    stt_model = st.text_input("🎙️ Voice Model", value="whisper-large-v3")
 
     st.divider()
-    district = st.selectbox(T["district"], list(PUNJAB_DISTRICTS.keys()))
+    district = st.selectbox("📍 Select District / ضلع", list(PUNJAB_DISTRICTS.keys()))
     force_offline = st.toggle("📡 Village Offline Mode (No Internet)", value=False)
 
     st.divider()
-    st.subheader("📄 Live Govt PDF Expansion")
+    st.subheader("📄 Upload Govt Crop PDF")
     govt_pdfs = st.file_uploader(
         "Upload Punjab / AARI Crop PDFs",
         type=["pdf"],
         accept_multiple_files=True,
     )
 
-    # 1-Click Offline HTML Pocket App
     kb_chunks = get_all_knowledge_chunks(govt_pdfs)
     offline_html = f"""<!DOCTYPE html>
 <html lang="ur">
@@ -156,48 +173,125 @@ render(data);
         mime="text/html",
     )
 
-# 5. HERO BANNER & LIVE 72H WEATHER CARD
+# 5. TOP LANGUAGE PILL BUTTONS ("اردو" & "English")
+lang_col1, lang_col2 = st.columns(2)
+with lang_col1:
+    if st.button(
+        "اردو",
+        type="primary" if st.session_state.ui_lang == "Urdu" else "secondary",
+        use_container_width=True,
+    ):
+        st.session_state.ui_lang = "Urdu"
+        st.rerun()
+with lang_col2:
+    if st.button(
+        "English",
+        type="primary" if st.session_state.ui_lang == "English" else "secondary",
+        use_container_width=True,
+    ):
+        st.session_state.ui_lang = "English"
+        st.rerun()
+
+T = UI[st.session_state.ui_lang]
+
+# 6. HERO BANNER
 st.markdown(
     f"""
     <div class="hero-box">
-        <div class="hero-title">🌾 {T["title"]} <span class="hero-gold">• Punjab Agri & Post-Harvest AI</span></div>
+        <div class="hero-title">🌾 {T["title"]} <span class="hero-gold">• {district}</span></div>
         <div class="hero-sub">{T["subtitle"]}</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
+# 7. 3-BLOCK WEATHER METRIC CARD + ADVISORY BANNER
 weather_info = weather_function_tool(district, offline=force_offline)
+if st.session_state.ui_lang == "Urdu":
+    alert_html = f"<div class='weather-advisory-ur'>⚠️ موسمی انتباہ: {' | '.join(weather_info['alerts_ur'])}</div>"
+else:
+    alert_html = f"<div class='weather-advisory-en'>⚠️ Weather Advisory: {' | '.join(weather_info['alerts_en'])}</div>"
+
 st.markdown(
     f"""
-    <div class="weather-card">
-        <div class="weather-title">🌦️ Live 72h Forecast — {district}: {weather_info["summary"]}</div>
-        <div class="weather-alerts">{" &nbsp;|&nbsp; ".join(weather_info["alerts"])}</div>
+    <div class="weather-wrapper">
+        <div class="weather-grid">
+            <div class="weather-tile">
+                <div class="weather-label">{T["wind_lbl"]}</div>
+                <div class="weather-val">{weather_info["max_wind"]}</div>
+            </div>
+            <div class="weather-tile">
+                <div class="weather-label">{T["rain_lbl"]}</div>
+                <div class="weather-val">{weather_info["total_rain"]}</div>
+            </div>
+            <div class="weather-tile">
+                <div class="weather-label">{T["temp_lbl"]}</div>
+                <div class="weather-val">{weather_info["max_temp"]}</div>
+            </div>
+        </div>
+        {alert_html}
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# 6. FUNCTIONAL INPUT BUTTONS (TEXT, VOICE, PHOTO, PRESETS)
-st.subheader(T["step1"])
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    if st.button(T["btn_text"]):
+# 8. CROP & DISEASE SELECTION BUTTONS (VISIBLE ON MAIN SCREEN)
+st.subheader(T["crop_sec"])
+crop_cols = st.columns(4)
+for idx, crop_name in enumerate(CROP_CATALOG.keys()):
+    with crop_cols[idx]:
+        if st.button(
+            crop_name,
+            type="primary" if st.session_state.selected_crop == crop_name else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.selected_crop = crop_name
+            st.rerun()
+
+st.caption(T["disease_lbl"])
+diseases = CROP_CATALOG[st.session_state.selected_crop]
+d_cols = st.columns(len(diseases))
+for idx, (d_label, d_prompt) in enumerate(diseases.items()):
+    with d_cols[idx]:
+        if st.button(d_label, key=f"dis_{idx}", use_container_width=True):
+            st.session_state.query_text = d_prompt
+            st.session_state.workflow_out = None
+            st.rerun()
+
+st.markdown("---")
+
+# 9. CHOOSE INPUT METHOD (TEXT, VOICE, PHOTO)
+st.subheader(T["input_sec"])
+m1, m2, m3 = st.columns(3)
+with m1:
+    if st.button(
+        T["btn_text"],
+        type="primary" if st.session_state.active_mode == "text" else "secondary",
+        use_container_width=True,
+    ):
         st.session_state.active_mode = "text"
-with c2:
-    if st.button(T["btn_voice"]):
+        st.rerun()
+with m2:
+    if st.button(
+        T["btn_voice"],
+        type="primary" if st.session_state.active_mode == "voice" else "secondary",
+        use_container_width=True,
+    ):
         st.session_state.active_mode = "voice"
-with c3:
-    if st.button(T["btn_photo"]):
+        st.rerun()
+with m3:
+    if st.button(
+        T["btn_photo"],
+        type="primary" if st.session_state.active_mode == "photo" else "secondary",
+        use_container_width=True,
+    ):
         st.session_state.active_mode = "photo"
-with c4:
-    if st.button(T["btn_preset"]):
-        st.session_state.active_mode = "preset"
+        st.rerun()
 
 if st.session_state.active_mode == "voice":
-    st.info("🎙️ Tap the microphone below to speak in Urdu, Punjabi, or English.")
+    st.info("🎙️ مائیکروفون بٹن دبا کر اردو، پنجابی یا انگریزی میں بولیں / Tap mic to record:")
     audio_note = st.audio_input("Record Farmer Voice Note")
-    if audio_note is not None and st.button("🎧 Transcribe Voice Note"):
+    if audio_note is not None and st.button("🎧 آواز کو تحریر میں بدلیں / Transcribe", type="primary"):
         if force_offline or not groq_api_key:
             st.warning("Voice transcription requires internet + Groq API Key.")
         else:
@@ -211,7 +305,7 @@ if st.session_state.active_mode == "voice":
                     st.error(f"Voice error: {e}")
 
 elif st.session_state.active_mode == "photo":
-    st.info("📸 Upload or take a photo of the affected leaf, stem, or harvested produce.")
+    st.info("📸 پتے، پھل یا سبزی کی تصویر اپ لوڈ کریں / Upload Leaf, Fruit, or Crop Photo:")
     photo_file = st.file_uploader("Upload Crop / Leaf Photo", type=["jpg", "jpeg", "png", "webp"])
     if photo_file is not None:
         p_col1, p_col2 = st.columns([1, 2])
@@ -220,38 +314,25 @@ elif st.session_state.active_mode == "photo":
         with p_col2:
             if force_offline or not groq_api_key:
                 st.warning("Photo inspection requires internet + Groq API Key.")
-            elif st.button("🔍 Extract Symptoms from Photo"):
+            elif st.button("🔍 تصویر چیک کریں / Analyze Photo", type="primary"):
                 with st.spinner("Inspecting photo with Groq Vision..."):
                     try:
                         vis_obs = analyze_crop_photo(groq_api_key, photo_file.getvalue(), vision_model=vision_model)
                         if "UNCLEAR_IMAGE" in vis_obs:
-                            st.warning("Photo is unclear or not a crop/produce. Please upload a closer leaf photo.")
+                            st.warning("تصویر واضح نہیں ہے، براہ کرم پتے یا فصل کی قریب سے صاف تصویر لگائیں۔")
                         else:
                             st.session_state.query_text = f"[Photo Observation]: {vis_obs}"
                             st.session_state.workflow_out = None
-                            st.success("Visual symptoms added below!")
+                            st.success("تصویر کی تشخیص مکمل — نیچے تحریر چیک کریں!")
                     except Exception as e:
                         st.error(f"Vision error: {e}")
 
-elif st.session_state.active_mode == "preset":
-    presets = {
-        "Demo 1: Vague Symptom (Triggers Ambiguity Gate)": "Meri fasal ke pattay ajeeb ho rahe hain.",
-        "Demo 2: Wheat Yellow Rust (Gandum Peela Kungi)": "Meri gandum ki fasal ke patton par peela powder aur dhariyan ban rahi hain.",
-        "Demo 3: Cotton Leaf Curl + Whitefly (Kapas Maror Rog)": "Kapas ke pattay upar ko mur rahe hain aur sufaid makhi bohat hai.",
-        "Demo 4: Post-Harvest Fruit/Veg Spoilage in Heat": "Garmi bohat zyada hai, tamatar aur aam mandi le jatay huay kharab ho rahe hain.",
-    }
-    picked = st.selectbox("Select a demo scenario:", list(presets.keys()))
-    if st.button("📥 Load Scenario"):
-        st.session_state.query_text = presets[picked]
-        st.session_state.workflow_out = None
-
-# 7. STEP 2: EDITABLE QUERY BOX & WORKFLOW EXECUTION
-st.subheader(T["step2"])
+# 10. EDITABLE QUERY BOX & RUN BUTTON
 edited_query = st.text_area(
-    "Farmer Report (Urdu / Roman Urdu / English):",
+    T["query_lbl"],
     value=st.session_state.query_text,
-    height=95,
-    placeholder="Example: Meri gandum ke patton par peeli dhariyan hain...",
+    height=90,
+    placeholder="مثال: میری گندم کے پتوں پر پیلی دھاریاں ہیں / My wheat leaves have yellow stripes...",
 )
 
 def trigger_pipeline(input_str: str):
@@ -274,16 +355,16 @@ def trigger_pipeline(input_str: str):
             status_box.update(label="✅ Workflow Complete!", state="complete", expanded=False)
         st.session_state.workflow_out = out
 
-if st.button(T["run_btn"]):
+if st.button(T["run_btn"], type="primary", use_container_width=True):
     if not edited_query.strip():
-        st.warning("Please enter text, record a voice note, upload a photo, or select a preset first.")
+        st.warning("براہ کرم اوپر سے کوئی فصل/بیماری منتخب کریں یا اپنا مسئلہ لکھیں۔")
     else:
         try:
             trigger_pipeline(edited_query.strip())
         except Exception as err:
             st.error(f"Execution error: {err}")
 
-# 8. RENDER RESULTS OR SLIDE 6 CLARIFICATION RETURN LOOP
+# 11. RENDER RESULTS OR CLARIFICATION RETURN LOOP
 out = st.session_state.workflow_out
 if out:
     if out.get("status") == "NEEDS_CLARIFICATION":
@@ -300,16 +381,16 @@ if out:
             st.markdown(f"<div class='urdu-panel'>{urdu_list}</div>", unsafe_allow_html=True)
 
         user_reply = st.text_input(
-            "Your Answer / آپ کا جواب:",
-            placeholder="e.g., Gandum ki fasal hai aur patton par peela powder hai...",
+            "آپ کا جواب / Your Answer:",
+            placeholder="مثلاً: گندم کی فصل ہے اور پتوں پر پیلا پاؤڈر ہے...",
         )
-        if st.button(T["reply_btn"]):
+        if st.button(T["reply_btn"], type="primary"):
             if user_reply.strip():
                 merged = f"{st.session_state.query_text} | Clarification Answer: {user_reply.strip()}"
                 trigger_pipeline(merged)
                 st.rerun()
             else:
-                st.warning("Please enter your answer above before submitting.")
+                st.warning("براہ کرم پہلے اپنا جواب لکھیں۔")
 
     elif out.get("status") == "COMPLETE":
         grade = out.get("retrieval_grade", "CORRECT").upper()
