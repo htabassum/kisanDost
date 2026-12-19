@@ -44,8 +44,8 @@ UI = {
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
         "clarify_sub": "آپ کی پچھلی معلومات محفوظ ہیں۔ نیچے جواب لکھ کر دوبارہ بٹن دبائیں:",
         "reply_btn": "🔄 جواب جمع کریں اور مشورہ دیکھیں",
-        "brief_head": "📋 زرعی ماہر کی رپورٹ (English)",
-        "urdu_head": "🇵🇰 کسان کے لیے عملی ہدایات (اردو / Roman Urdu)",
+        "urdu_head": "🇵🇰 کسان کے لیے عملی ہدایات",
+        "roman_lbl": "رومن اردو (Roman Urdu):",
         "slip_head": "🧾 کھاد اور زرعی ادویات کی پرچی (اصل سالٹ کا نام)",
         "no_chem_head": "✅ دوائی یا اسپرے خریدنے کی ضرورت نہیں",
         "vague_btn": "🧪 مبہم سوال ٹیسٹ (صرف ججز کے لیے)",
@@ -71,66 +71,67 @@ UI = {
         "clarify_head": "⚠️ Quick Clarification Needed: Answer 2–3 Questions First",
         "clarify_sub": "Your previous message is saved. Answer below to get exact advice:",
         "reply_btn": "🔄 Submit Answers & Get Advice",
-        "brief_head": "📋 Agronomist Brief (English)",
-        "urdu_head": "🇵🇰 Kisan Action Plan (Urdu & Roman Urdu)",
+        "brief_head": "📋 Agronomist Technical Brief",
+        "urdu_head": "🇵🇰 Farmer Action Plan (English & Roman Urdu)",
+        "roman_lbl": "Roman Urdu:",
         "slip_head": "🧾 Khad-Shop Generic Salt Buying Slip (Stop Dealer Markups)",
         "no_chem_head": "✅ No Chemical Spray Needed (Save Your Money)",
         "vague_btn": "🧪 Vague Query Test (For Judges Only)",
     },
 }
 
-# SEPARATE URDU & ENGLISH CROP CATALOGS (4 ISSUES PER CROP)
+# PURE URDU & PURE ENGLISH CROP CATALOGS (4 ISSUES PER CROP)
 CROP_CATALOG = {
     "Urdu": {
         "🌾 گندم": {
-            "١. پیلا کنگی (پتوں پر پیلی دھاریاں)": "Meri gandum ki fasal ke patton par peela powder aur dhariyan ban rahi hain.",
-            "٢. گندم کا تیلا (سِٹوں پر کیڑا)": "Gandum ke sitton aur patton par sabz tela (aphid) lag gaya hai.",
-            "٣. کانگیاری (کالا سِٹہ)": "Gandum ke kuch sitte kale powder mein badal gaye hain (loose smut).",
-            "٤. یوریا کھاد اور آبپاشی کا وقت": "Gandum ki fasal mein urea khad aur pani lagane ka sahi waqt aur mausam bata dein.",
+            "١. پیلا کنگی (پتوں پر پیلی دھاریاں)": "میری گندم کی فصل کے پتوں پر پیلا پاؤڈر اور دھاریاں بن رہی ہیں۔",
+            "٢. گندم کا تیلا (سِٹوں پر کیڑا)": "گندم کے سِٹوں اور پتوں پر سبز تیلا لگ گیا ہے۔",
+            "٣. کانگیاری (کالا سِٹہ)": "گندم کے کچھ سِٹے کالے پاؤڈر میں بدل گئے ہیں۔",
+            "٤. یوریا کھاد اور آبپاشی کا وقت": "گندم کی فصل میں یوریا کھاد اور پانی لگانے کا صحیح وقت اور موسم بتا دیں۔",
         },
         "🌿 کپاس": {
-            "١. سفید مکھی کا حملہ (پتوں کے نیچے)": "Kapas ke patton ke neeche sufaid makhi bohat zyada ho gayi hai.",
-            "٢. مروڑ روگ (پتے اوپر مڑنا)": "Kapas ke pattay upar ko mur rahe hain aur ragen moti ho rahi hain.",
-            "٣. گلابی سنڈی (ٹینڈے کی سنڈی)": "Kapas ke phool aur tindon mein gulabi sundi lag gayi hai.",
-            "٤. بارش سے ٹینڈوں کا گلنا": "Barish aur nami ki wajah se kapas ke tinde gal rahe hain aur gir rahe hain.",
+            "١. سفید مکھی کا حملہ (پتوں کے نیچے)": "کپاس کے پتوں کے نیچے سفید مکھی بہت زیادہ ہو گئی ہے۔",
+            "٢. مروڑ روگ (پتے اوپر مڑنا)": "کپاس کے پتے اوپر کو مڑ رہے ہیں اور رگیں موٹی ہو رہی ہیں۔",
+            "٣. گلابی سنڈی (ٹینڈے کی سنڈی)": "کپاس کے پھول اور ٹینڈوں میں گلابی سنڈی لگ گئی ہے۔",
+            "٤. بارش سے ٹینڈوں کا گلنا": "بارش اور نمی کی وجہ سے کپاس کے ٹینڈے گل رہے ہیں اور گر رہے ہیں۔",
         },
         "🍚 چاول": {
-            "١. دھان کی سنڈی (کونپل سوکھنا)": "Dhan (chawal) ke podon ki darmiyani konpal sookh rahi hai aur sundi lagi hai.",
-            "٢. پتا لپیٹ سنڈی": "Chawal ke pattay mure huay hain aur andar se sabz madah khaya hua hai.",
-            "٣. پتوں کا جھلساؤ": "Chawal ke pattay kinaron se peele aur khushk ho kar jhulsa rahe hain.",
-            "٤. بارش سے پہلے کٹائی اور حفاظت": "Agle 2 din mein barish ka imkan hai, chawal ki katai aur safai kaise karein?",
+            "١. دھان کی سنڈی (کونپل سوکھنا)": "دھان (چاول) کے پودوں کی درمیانی کونپل سوکھ رہی ہے اور سنڈی لگی ہے۔",
+            "٢. پتا لپیٹ سنڈی": "چاول کے پتے مڑے ہوئے ہیں اور اندر سے سبز مادہ کھایا ہوا ہے۔",
+            "٣. پتوں کا جھلساؤ": "چاول کے پتے کناروں سے پیلے اور خشک ہو کر جھلسا رہے ہیں۔",
+            "٤. بارش سے پہلے کٹائی اور حفاظت": "اگلے دو دن میں بارش کا امکان ہے، چاول کی کٹائی اور صفائی کیسے کریں؟",
         },
         "🥭 پھل و سبزیاں": {
-            "١. شدید گرمی میں پھل اور سبزی کی حفاظت": "Garmi bohat zyada hai, tamatar aur aam mandi le jatay huay kharab ho rahe hain.",
-            "٢. پھل کی مکھی (آم، امرود، کریلا)": "Phalon aur sabziyon mein phal ki makhi (fruit fly) ke surakh aur keere par rahe hain.",
-            "٣. آم کا انتھراکنوز (بیماری)": "Multan ke Chaunsa aam ke bagh mein anthracnose aur fruit fly ka masla hai.",
-            "٤. فصل کی بعد از برداشت پیکنگ": "Phal aur sabziyon ko mandi le jane ke liye kharab hone se kaise bachaya jaye?",
+            "١. شدید گرمی میں پھل اور سبزی کی حفاظت": "گرمی بہت زیادہ ہے، ٹماٹر اور آم منڈی لے جاتے ہوئے خراب ہو رہے ہیں۔",
+            "٢. پھل کی مکھی (آم، امرود، کریلا)": "پھلوں اور سبزیوں میں پھل کی مکھی کے سوراخ اور کیڑے پڑ رہے ہیں۔",
+            "٣. آم کا انتھراکنوز (بیماری)": "ملتان کے چونسہ آم کے باغ میں انتھراکنوز اور پھل کی مکھی کا مسئلہ ہے۔",
+            "٤. فصل کی بعد از برداشت پیکنگ": "پھل اور سبزیوں کو منڈی لے جانے کے لیے خراب ہونے سے کیسے بچایا جائے؟",
         },
     },
     "English": {
         "🌾 Wheat": {
-            "1. Yellow Rust (Yellow Stripes on Leaves)": "Meri gandum ki fasal ke patton par peela powder aur dhariyan ban rahi hain.",
-            "2. Wheat Aphid (Green Insects on Ears)": "Gandum ke sitton aur patton par sabz tela (aphid) lag gaya hai.",
-            "3. Loose Smut (Black Powdery Ears)": "Gandum ke kuch sitte kale powder mein badal gaye hain (loose smut).",
-            "4. Urea Fertilizer & Irrigation Timing": "Gandum ki fasal mein urea khad aur pani lagane ka sahi waqt aur mausam bata dein.",
+            "1. Yellow Rust (Yellow Stripes on Leaves)": "My wheat crop leaves have yellow-orange powdery stripes.",
+            "2. Wheat Aphid (Green Insects on Ears)": "Green aphids (tela) are attacking my wheat ears and upper leaves.",
+            "3. Loose Smut (Black Powdery Ears)": "Some wheat ears have turned into a black powdery mass.",
+            "4. Urea Fertilizer & Irrigation Timing": "What is the right weather and timing for urea fertilizer and irrigation in wheat?",
         },
         "🌿 Cotton": {
-            "1. Whitefly Attack (Under Leaves)": "Kapas ke patton ke neeche sufaid makhi bohat zyada ho gayi hai.",
-            "2. Cotton Leaf Curl Virus (Upward Curling)": "Kapas ke pattay upar ko mur rahe hain aur ragen moti ho rahi hain.",
-            "3. Pink Bollworm (Damaged Bolls)": "Kapas ke phool aur tindon mein gulabi sundi lag gayi hai.",
-            "4. Boll Rot & Rain Management": "Barish aur nami ki wajah se kapas ke tinde gal rahe hain aur gir rahe hain.",
+            "1. Whitefly Attack (Under Leaves)": "Heavy whitefly infestation is visible under my cotton leaves.",
+            "2. Cotton Leaf Curl Virus (Upward Curling)": "My cotton leaves are curling upward with thickened veins.",
+            "3. Pink Bollworm (Damaged Bolls)": "Pink bollworm larvae are damaging flowers and green cotton bolls.",
+            "4. Boll Rot & Rain Management": "Cotton bolls are rotting and dropping due to humid weather and rain.",
         },
         "🍚 Rice": {
-            "1. Rice Stem Borer (Dead Heart Shoot)": "Dhan (chawal) ke podon ki darmiyani konpal sookh rahi hai aur sundi lagi hai.",
-            "2. Rice Leaf Folder": "Chawal ke pattay mure huay hain aur andar se sabz madah khaya hua hai.",
-            "3. Bacterial Leaf Blight": "Chawal ke pattay kinaron se peele aur khushk ho kar jhulsa rahe hain.",
-            "4. Pre-Rain Harvesting & Grain Safety": "Agle 2 din mein barish ka imkan hai, chawal ki katai aur safai kaise karein?",
+            "1. Rice Stem Borer (Dead Heart Shoot)": "Central shoots of my paddy plants are drying up due to stem borer.",
+            "2. Rice Leaf Folder": "Rice leaves are folded into tubes with white scraped streaks.",
+            "3. Bacterial Leaf Blight": "Rice leaves are turning yellow-orange from the margins and drying up.",
+            "4. Pre-Rain Harvesting & Grain Safety": "Rain is expected in 48 hours; how should I harvest and protect paddy grain?",
         },
         "🥭 Fruits & Vegetables": {
-            "1. Heatwave Post-Harvest Spoilage Protection": "Garmi bohat zyada hai, tamatar aur aam mandi le jatay huay kharab ho rahe hain.",
-            "2. Fruit Fly Control (Mango, Guava, Gourds)": "Phalon aur sabziyon mein phal ki makhi (fruit fly) ke surakh aur keere par rahe hain.",
-            "3. Mango Anthracnose (Govt PDF Test)": "Multan ke Chaunsa aam ke bagh mein anthracnose aur fruit fly ka masla hai.",
-            "4. Ventilated Crate Packing for Mandi": "Phal aur sabziyon ko mandi le jane ke liye kharab hone se kaise bachaya jaye?",
+            "1. Heatwave Post-Harvest Spoilage Protection": "Extreme heat is spoiling my harvested tomatoes and mangoes on the way to mandi.",
+            "2. Fruit Fly Control (Mango, Guava, Gourds)": "Fruit flies are puncturing ripening mangoes and bitter gourds with maggots.",
+            "3. Mango Anthracnose (Govt PDF Test)": "My Chaunsa mango orchard in Multan has anthracnose spots and fruit fly.",
+            "4. Ventilated Crate Packing for Mandi": "How should I pack harvested fruits and vegetables to prevent bruising and rot?",
         },
     },
 }
@@ -139,6 +140,7 @@ CROP_CATALOG = {
 for key, val in {
     "ui_lang": "Urdu",
     "crop_idx": 0,
+    "issue_idx": None,
     "active_mode": "text",
     "query_text": "",
     "workflow_out": None,
@@ -230,6 +232,7 @@ with lang_col1:
         use_container_width=True,
     ):
         st.session_state.ui_lang = "Urdu"
+        st.session_state.issue_idx = None
         st.rerun()
 with lang_col2:
     if st.button(
@@ -238,15 +241,43 @@ with lang_col2:
         use_container_width=True,
     ):
         st.session_state.ui_lang = "English"
+        st.session_state.issue_idx = None
         st.rerun()
 
 lang = st.session_state.ui_lang
+is_ur = lang == "Urdu"
 T = UI[lang]
+
+# Dynamic RTL/LTR alignment for headings, textareas, and soft highlight for selected masla
+st.markdown(
+    f"""
+    <style>
+    textarea {{
+        direction: {'rtl' if is_ur else 'ltr'} !important;
+        text-align: {'right' if is_ur else 'left'} !important;
+        font-size: 1.05rem !important;
+    }}
+    /* Soft Emerald Highlight for Selected Masla (Distinct from Deep Green Crop Button) */
+    .selected-masla-box {{
+        background-color: #d1fae5;
+        border: 2px solid #059669;
+        color: #064e3b;
+        border-radius: 999px;
+        padding: 9px 18px;
+        text-align: center;
+        font-weight: 800;
+        margin-bottom: 8px;
+        box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15);
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 # 6. HERO BANNER
 st.markdown(
     f"""
-    <div class="hero-box">
+    <div class="hero-box" dir="{'rtl' if is_ur else 'ltr'}" style="text-align:{'right' if is_ur else 'left'};">
         <div class="hero-title">🌾 {T["title"]} <span class="hero-gold">• {district}</span></div>
         <div class="hero-sub">{T["subtitle"]}</div>
     </div>
@@ -256,7 +287,7 @@ st.markdown(
 
 # 7. 3-BLOCK WEATHER METRIC CARD + ADVISORY BANNER
 weather_info = weather_function_tool(district, offline=force_offline)
-if lang == "Urdu":
+if is_ur:
     alert_html = f"<div class='weather-advisory-ur'>⚠️ موسمی انتباہ: {' | '.join(weather_info['alerts_ur'])}</div>"
 else:
     alert_html = f"<div class='weather-advisory-en'>⚠️ Weather Advisory: {' | '.join(weather_info['alerts_en'])}</div>"
@@ -284,18 +315,22 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP (RIGHT) & 4 ISSUES (LEFT) WITH MATCHING EMERALD & GOLD BADGES
+# 8. SIDE-BY-SIDE CROP & 4 ISSUES (RTL IN URDU: CROPS ON RIGHT, ISSUES ON LEFT; LTR IN ENGLISH: CROPS ON LEFT, ISSUES ON RIGHT)
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
 active_crop_name = crop_names[st.session_state.crop_idx]
 
-left_issues_col, right_crops_col = st.columns([1.35, 1])
+if is_ur:
+    issues_col, crops_col = st.columns([1.35, 1])
+else:
+    crops_col, issues_col = st.columns([1, 1.35])
 
-with right_crops_col:
+with crops_col:
+    # Step 1 badge placed BEFORE the sentence in both Urdu (RTL) and English (LTR)
     st.markdown(
         f"""
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; justify-content:{'flex-end' if lang=='Urdu' else 'flex-start'};">
-            <span style="background:#047857; color:#ffffff; font-weight:800; padding:3px 11px; border-radius:8px; font-size:1.05rem;">{T['step1_num']}</span>
+        <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span style="background:#047857; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step1_num']}</span>
             <span style="font-size:1.25rem; font-weight:800; color:#065f46;">{T['crop_col_head']}</span>
         </div>
         """,
@@ -309,13 +344,15 @@ with right_crops_col:
             use_container_width=True,
         ):
             st.session_state.crop_idx = idx
+            st.session_state.issue_idx = None
             st.rerun()
 
-with left_issues_col:
+with issues_col:
+    # Step 2 badge placed BEFORE the sentence in both Urdu (RTL) and English (LTR)
     st.markdown(
         f"""
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; justify-content:{'flex-end' if lang=='Urdu' else 'flex-start'};">
-            <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 11px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
+        <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
             <span style="font-size:1.25rem; font-weight:800; color:#78350f;">{T['issue_col_head']} ({active_crop_name})</span>
         </div>
         """,
@@ -323,22 +360,30 @@ with left_issues_col:
     )
     diseases = current_catalog[active_crop_name]
     for idx, (d_label, d_prompt) in enumerate(diseases.items()):
-        if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", use_container_width=True):
-            st.session_state.query_text = d_prompt
-            st.session_state.workflow_out = None
-            st.rerun()
+        if st.session_state.issue_idx == idx:
+            # Soft medium emerald highlight when selected (not too dark)
+            st.markdown(f"<div class='selected-masla-box' dir='{'rtl' if is_ur else 'ltr'}'>✓ {d_label}</div>", unsafe_allow_html=True)
+        else:
+            if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", type="secondary", use_container_width=True):
+                st.session_state.issue_idx = idx
+                st.session_state.query_text = d_prompt
+                st.session_state.workflow_out = None
+                st.rerun()
 
-    # Vague Question Test button shown ONLY when Judge Demo Mode is enabled in sidebar
     if judge_mode:
         if st.button(T["vague_btn"], key="judge_vague_btn", use_container_width=True):
-            st.session_state.query_text = "Meri fasal ke pattay ajeeb ho rahe hain."
+            st.session_state.issue_idx = None
+            st.session_state.query_text = "میری فصل کے پتے عجیب ہو رہے ہیں۔" if is_ur else "My crop leaves look weird."
             st.session_state.workflow_out = None
             st.rerun()
 
 st.markdown("---")
 
-# 9. ALTERNATIVE INPUT METHODS (TEXT, VOICE, PHOTO)
-st.subheader(T["input_sec"])
+# 9. ALTERNATIVE INPUT METHODS (ALIGNED RTL IN URDU, LTR IN ENGLISH)
+st.markdown(
+    f"<h3 dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; color:#1b2e23;'>{T['input_sec']}</h3>",
+    unsafe_allow_html=True,
+)
 m1, m2, m3 = st.columns(3)
 with m1:
     if st.button(
@@ -366,13 +411,13 @@ with m3:
         st.rerun()
 
 if st.session_state.active_mode == "voice":
-    st.info("🎙️ مائیکروفون بٹن دبا کر اردو، پنجابی یا انگریزی میں بولیں" if lang == "Urdu" else "🎙️ Tap the microphone below to speak in Urdu, Punjabi, or English:")
+    st.info("🎙️ مائیکروفون بٹن دبا کر اردو، پنجابی یا انگریزی میں بولیں" if is_ur else "🎙️ Tap the microphone below to speak in Urdu, Punjabi, or English:")
     audio_note = st.audio_input("Record Voice Note")
-    if audio_note is not None and st.button("🎧 آواز کو تحریر میں بدلیں" if lang == "Urdu" else "🎧 Transcribe Voice", type="primary"):
+    if audio_note is not None and st.button("🎧 آواز کو تحریر میں بدلیں" if is_ur else "🎧 Transcribe Voice", type="primary"):
         if force_offline or not groq_api_key:
             st.warning("Voice transcription requires internet + Groq API Key.")
         else:
-            with st.spinner("آواز کو تحریر میں بدلا جا رہا ہے..." if lang == "Urdu" else "Transcribing audio..."):
+            with st.spinner("آواز کو تحریر میں بدلا جا رہا ہے..." if is_ur else "Transcribing audio..."):
                 try:
                     stt_res = transcribe_voice_note(groq_api_key, audio_note.getvalue(), stt_model=stt_model)
                     st.session_state.query_text = stt_res["transcribed_text"]
@@ -382,7 +427,7 @@ if st.session_state.active_mode == "voice":
                     st.error(f"Voice error: {e}")
 
 elif st.session_state.active_mode == "photo":
-    st.info("📸 پتے، پھل یا سبزی کی تصویر اپ لوڈ کریں" if lang == "Urdu" else "📸 Upload a photo of the affected leaf, fruit, or crop:")
+    st.info("📸 پتے، پھل یا سبزی کی تصویر اپ لوڈ کریں" if is_ur else "📸 Upload a photo of the affected leaf, fruit, or crop:")
     photo_file = st.file_uploader("Upload Photo", type=["jpg", "jpeg", "png", "webp"])
     if photo_file is not None:
         p_col1, p_col2 = st.columns([1, 2])
@@ -391,25 +436,30 @@ elif st.session_state.active_mode == "photo":
         with p_col2:
             if force_offline or not groq_api_key:
                 st.warning("Photo inspection requires internet + Groq API Key.")
-            elif st.button("🔍 تصویر چیک کریں" if lang == "Urdu" else "🔍 Analyze Photo", type="primary"):
-                with st.spinner("تصویر کا معائنہ کیا جا رہا ہے..." if lang == "Urdu" else "Inspecting photo..."):
+            elif st.button("🔍 تصویر چیک کریں" if is_ur else "🔍 Analyze Photo", type="primary"):
+                with st.spinner("تصویر کا معائنہ کیا جا رہا ہے..." if is_ur else "Inspecting photo..."):
                     try:
                         vis_obs = analyze_crop_photo(groq_api_key, photo_file.getvalue(), vision_model=vision_model)
                         if "UNCLEAR_IMAGE" in vis_obs:
-                            st.warning("تصویر واضح نہیں ہے، براہ کرم پتے یا فصل کی قریب سے صاف تصویر لگائیں۔" if lang == "Urdu" else "Image unclear. Please upload a closer leaf photo.")
+                            st.warning("تصویر واضح نہیں ہے، براہ کرم پتے یا فصل کی قریب سے صاف تصویر لگائیں۔" if is_ur else "Image unclear. Please upload a closer leaf photo.")
                         else:
                             st.session_state.query_text = f"[Photo Observation]: {vis_obs}"
                             st.session_state.workflow_out = None
-                            st.success("تصویر کی تشخیص مکمل!" if lang == "Urdu" else "Visual symptoms extracted!")
+                            st.success("تصویر کی تشخیص مکمل!" if is_ur else "Visual symptoms extracted!")
                     except Exception as e:
                         st.error(f"Vision error: {e}")
 
 # 10. EDITABLE QUERY BOX & RUN BUTTON
+st.markdown(
+    f"<div dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; font-weight:700; margin-top:8px;'>{T['query_lbl']}</div>",
+    unsafe_allow_html=True,
+)
 edited_query = st.text_area(
     T["query_lbl"],
     value=st.session_state.query_text,
     height=90,
     placeholder=T["query_ph"],
+    label_visibility="collapsed",
 )
 
 class SilentTracker:
@@ -454,7 +504,7 @@ def trigger_pipeline(input_str: str):
 
 if st.button(T["run_btn"], type="primary", use_container_width=True):
     if not edited_query.strip():
-        st.warning("براہ کرم اوپر سے کوئی فصل اور مسئلہ منتخب کریں یا اپنا سوال لکھیں۔" if lang == "Urdu" else "Please select a crop and issue above or type your question first.")
+        st.warning("براہ کرم اوپر سے کوئی فصل اور مسئلہ منتخب کریں یا اپنا سوال لکھیں۔" if is_ur else "Please select a crop and issue above or type your question first.")
     else:
         try:
             trigger_pipeline(edited_query.strip())
@@ -467,19 +517,16 @@ if out:
     if out.get("status") == "NEEDS_CLARIFICATION":
         st.warning(T["clarify_head"])
         st.caption(T["clarify_sub"])
-        q_col1, q_col2 = st.columns(2)
-        with q_col1:
-            st.markdown("**Questions (Roman Urdu):**")
-            for q in out.get("questions_roman", []):
-                st.write(f"• {q}")
-        with q_col2:
-            st.markdown("**سوالات (اردو):**")
+        if is_ur:
             urdu_list = "<br>".join([f"• {q}" for q in out.get("questions_urdu", [])])
             st.markdown(f"<div class='urdu-panel'>{urdu_list}</div>", unsafe_allow_html=True)
+        else:
+            for q in out.get("questions_roman", []):
+                st.write(f"• {q}")
 
         user_reply = st.text_input(
-            "آپ کا جواب:" if lang == "Urdu" else "Your Answer:",
-            placeholder="مثلاً: گندم کی فصل ہے اور پتوں پر پیلا پاؤڈر ہے..." if lang == "Urdu" else "e.g., It is wheat crop with yellow powder on leaves...",
+            "آپ کا جواب:" if is_ur else "Your Answer:",
+            placeholder="مثلاً: گندم کی فصل ہے اور پتوں پر پیلا پاؤڈر ہے..." if is_ur else "e.g., It is wheat crop with yellow powder on leaves...",
         )
         if st.button(T["reply_btn"], type="primary"):
             if user_reply.strip():
@@ -487,18 +534,18 @@ if out:
                 trigger_pipeline(merged)
                 st.rerun()
             else:
-                st.warning("براہ کرم پہلے اپنا جواب لکھیں۔" if lang == "Urdu" else "Please enter your answer first.")
+                st.warning("براہ کرم پہلے اپنا جواب لکھیں۔" if is_ur else "Please enter your answer first.")
 
     elif out.get("status") == "COMPLETE":
         sev = out.get("severity_level", "MODERATE").upper()
         if "HIGH" in sev:
-            sev_badge = "🚨 فوری توجہ درکار (Urgent Action Needed)"
+            sev_badge = "🚨 فوری توجہ درکار" if is_ur else "🚨 Urgent Action Needed"
             sev_pill = "pill-incorrect"
         elif "MODERATE" in sev:
-            sev_badge = "⚠️ درمیانہ خطرہ — بروقت احتیاط کریں (Moderate Risk)"
+            sev_badge = "⚠️ درمیانہ خطرہ — بروقت احتیاط کریں" if is_ur else "⚠️ Moderate Risk — Take Timely Action"
             sev_pill = "pill-ambiguous"
         else:
-            sev_badge = "✅ معمول کی دیکھ بھال (Routine Care)"
+            sev_badge = "✅ معمول کی دیکھ بھال" if is_ur else "✅ Routine Crop Care"
             sev_pill = "pill-correct"
 
         if judge_mode:
@@ -524,52 +571,102 @@ if out:
                 unsafe_allow_html=True,
             )
 
-        left_col, right_col = st.columns(2)
-        with left_col:
-            st.subheader(T["brief_head"])
-            st.markdown(f"<div class='result-card'>{out.get('extension_officer_brief_en', '')}</div>", unsafe_allow_html=True)
+        chem_needed = out.get("chemical_needed", True)
+        salt_str = str(out.get("generic_salt_en", "")).lower()
+        no_chem = (not chem_needed) or ("none" in salt_str) or ("do not buy" in salt_str)
 
-            chem_needed = out.get("chemical_needed", True)
-            salt_str = str(out.get("generic_salt", "")).lower()
-            if not chem_needed or "none" in salt_str or "do not buy" in salt_str:
+        # URDU VERSION: Pure Urdu Action Plan + Roman Urdu + Urdu Khad-Shop Slip (No English Agronomist Brief)
+        if is_ur:
+            left_slip_col, right_advice_col = st.columns(2)
+            with right_advice_col:
+                st.markdown(f"<h3 dir='rtl' style='text-align:right; color:#065f46;'>{T['urdu_head']}</h3>", unsafe_allow_html=True)
+                st.markdown(f"<div class='urdu-panel'>{out.get('farmer_advice_urdu', '')}</div>", unsafe_allow_html=True)
                 st.markdown(
                     f"""
-                    <div class="urdu-panel" style="direction:ltr; text-align:left; font-size:1.0rem; line-height:1.6;">
-                        <h4 style="color:#065f46; margin:0 0 6px 0;">{T["no_chem_head"]}</h4>
-                        <p style="margin:4px 0;"><strong>Status:</strong> {out.get("generic_salt", "No chemical spray required.")}</p>
-                        <p style="margin:4px 0;"><strong>Guidance:</strong> {out.get("dosage_note", "Follow non-chemical cultural / cooling steps above.")}</p>
-                        <p style="margin:4px 0;"><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown(
-                    f"""
-                    <div class="khad-slip">
-                        <h4>{T["slip_head"]}</h4>
-                        <p><strong>District:</strong> {district}</p>
-                        <p><strong>Verified Generic Active Salt:</strong> {out.get("generic_salt", "Consult 0800-17000")}</p>
-                        <p><strong>Weather & Spray Timing Rule:</strong> {out.get("dosage_note", "")}</p>
-                        <p><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
+                    <div class="result-card">
+                        <strong style="color:#b45309;">{T['roman_lbl']}</strong><br><br>
+                        {out.get("farmer_advice_roman_urdu", "")}
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
 
-            if judge_mode:
-                with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
-                    st.code(out.get("raw_docs", ""), language="text")
+            with left_slip_col:
+                if no_chem:
+                    st.markdown(
+                        f"""
+                        <div class="urdu-panel" style="font-size:1.05rem; line-height:1.8;">
+                            <h4 style="color:#065f46; margin:0 0 8px 0;">{T["no_chem_head"]}</h4>
+                            <p style="margin:4px 0;"><strong>حیثیت:</strong> {out.get("generic_salt_ur", "کوئی دوائی یا اسپرے درکار نہیں")}</p>
+                            <p style="margin:4px 0;"><strong>ہدایت:</strong> {out.get("dosage_note_ur", "اوپر دی گئی غیر کیمیائی ہدایات پر عمل کریں۔")}</p>
+                            <p style="margin:4px 0;"><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        f"""
+                        <div class="khad-slip" dir="rtl" style="text-align:right;">
+                            <h4>{T["slip_head"]}</h4>
+                            <p><strong>ضلع:</strong> {district}</p>
+                            <p><strong>مستند زرعی سالٹ:</strong> {out.get("generic_salt_ur", out.get("generic_salt_en", ""))}</p>
+                            <p><strong>موسم اور اسپرے کی احتیاط:</strong> {out.get("dosage_note_ur", "")}</p>
+                            <p><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
-        with right_col:
-            st.subheader(T["urdu_head"])
-            st.markdown(f"<div class='urdu-panel'>{out.get('farmer_advice_urdu', '')}</div>", unsafe_allow_html=True)
-            st.markdown(
-                f"""
-                <div class="result-card">
-                    <strong style="color:#b45309;">Roman Urdu (آسان رومن اردو):</strong><br><br>
-                    {out.get("farmer_advice_roman_urdu", "")}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+                if judge_mode:
+                    with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
+                        st.code(out.get("raw_docs", ""), language="text")
+
+        # ENGLISH VERSION: English Agronomist Brief + English Khad-Shop Slip + Roman Urdu Action Plan
+        else:
+            left_col, right_col = st.columns(2)
+            with left_col:
+                st.subheader(T["brief_head"])
+                st.markdown(f"<div class='result-card'>{out.get('extension_officer_brief_en', '')}</div>", unsafe_allow_html=True)
+
+                if no_chem:
+                    st.markdown(
+                        f"""
+                        <div class="urdu-panel" style="direction:ltr; text-align:left; font-size:1.0rem; line-height:1.6;">
+                            <h4 style="color:#065f46; margin:0 0 6px 0;">{T["no_chem_head"]}</h4>
+                            <p style="margin:4px 0;"><strong>Status:</strong> {out.get("generic_salt_en", "No chemical spray required.")}</p>
+                            <p style="margin:4px 0;"><strong>Guidance:</strong> {out.get("dosage_note_en", "Follow non-chemical cultural / cooling steps above.")}</p>
+                            <p style="margin:4px 0;"><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        f"""
+                        <div class="khad-slip">
+                            <h4>{T["slip_head"]}</h4>
+                            <p><strong>District:</strong> {district}</p>
+                            <p><strong>Verified Generic Active Salt:</strong> {out.get("generic_salt_en", "Consult 0800-17000")}</p>
+                            <p><strong>Weather & Spray Timing Rule:</strong> {out.get("dosage_note_en", "")}</p>
+                            <p><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                if judge_mode:
+                    with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
+                        st.code(out.get("raw_docs", ""), language="text")
+
+            with right_col:
+                st.subheader(T["urdu_head"])
+                st.markdown(
+                    f"""
+                    <div class="result-card">
+                        <strong style="color:#b45309;">{T['roman_lbl']}</strong><br><br>
+                        {out.get("farmer_advice_roman_urdu", "")}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
