@@ -21,11 +21,12 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-# 2. SEPARATE URDU & ENGLISH UI TEXT (ZERO MIXING)
+# 2. SEPARATE URDU & ENGLISH UI TEXT (ZERO MIXING, WINDOWS-SAFE ICONS)
 UI = {
     "Urdu": {
         "title": "کسان دوست",
         "subtitle": "پنجاب محکمہ زراعت اور بعد از برداشت مشاورتی ایجنٹ • مستند اور محفوظ رہنمائی",
+        "district_lbl": "📍 اپنا ضلع / زرعی زون منتخب کریں",
         "wind_lbl": "تیز ہوا",
         "rain_lbl": "متوقع بارش",
         "temp_lbl": "زیادہ درجہ حرارت",
@@ -44,7 +45,7 @@ UI = {
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
         "clarify_sub": "آپ کی پچھلی معلومات محفوظ ہیں۔ نیچے جواب لکھ کر دوبارہ بٹن دبائیں:",
         "reply_btn": "🔄 جواب جمع کریں اور مشورہ دیکھیں",
-        "urdu_head": "🇵🇰 کسان کے لیے عملی ہدایات",
+        "urdu_head": "🌾 کسان کے لیے عملی ہدایات",
         "roman_lbl": "رومن اردو (Roman Urdu):",
         "slip_head": "🧾 کھاد اور زرعی ادویات کی پرچی (اصل سالٹ کا نام)",
         "no_chem_head": "✅ دوائی یا اسپرے خریدنے کی ضرورت نہیں",
@@ -53,6 +54,7 @@ UI = {
     "English": {
         "title": "Kisan-Dost",
         "subtitle": "Grounded Punjab Agriculture Extension & Post-Harvest Advisor • Zero-Hallucination CRAG",
+        "district_lbl": "📍 Select Punjab District / Zone",
         "wind_lbl": "Max Wind (72h)",
         "rain_lbl": "Expected Rain",
         "temp_lbl": "Max Temp (72h)",
@@ -71,9 +73,7 @@ UI = {
         "clarify_head": "⚠️ Quick Clarification Needed: Answer 2–3 Questions First",
         "clarify_sub": "Your previous message is saved. Answer below to get exact advice:",
         "reply_btn": "🔄 Submit Answers & Get Advice",
-        "brief_head": "📋 Agronomist Technical Brief",
-        "urdu_head": "🇵🇰 Farmer Action Plan (English & Roman Urdu)",
-        "roman_lbl": "Roman Urdu:",
+        "action_head": "🌾 Farmer Action Plan",
         "slip_head": "🧾 Khad-Shop Generic Salt Buying Slip (Stop Dealer Markups)",
         "no_chem_head": "✅ No Chemical Spray Needed (Save Your Money)",
         "vague_btn": "🧪 Vague Query Test (For Judges Only)",
@@ -139,6 +139,7 @@ CROP_CATALOG = {
 # 3. SESSION STATE (DEFAULT LANGUAGE = URDU)
 for key, val in {
     "ui_lang": "Urdu",
+    "district_key": "multan",
     "crop_idx": 0,
     "issue_idx": None,
     "active_mode": "text",
@@ -148,9 +149,13 @@ for key, val in {
     if key not in st.session_state:
         st.session_state[key] = val
 
-# 4. SIDEBAR
+lang = st.session_state.ui_lang
+is_ur = lang == "Urdu"
+T = UI[lang]
+
+# 4. SIDEBAR (DISTRICT OPTIONS IN URDU FOR URDU MODE, ENGLISH FOR ENGLISH MODE)
 with st.sidebar:
-    st.header("⚙️ Settings / ترتیبات")
+    st.header("⚙️ ترتیبات" if is_ur else "⚙️ Settings")
     default_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
     groq_api_key = st.text_input(
         "🔑 Groq API Key",
@@ -177,12 +182,22 @@ with st.sidebar:
     stt_model = st.text_input("🎙️ Voice Model", value="whisper-large-v3")
 
     st.divider()
-    district = st.selectbox("📍 Select District / ضلع", list(PUNJAB_DISTRICTS.keys()))
-    force_offline = st.toggle("📡 Village Offline Mode (No Internet)", value=False)
+    district_keys = list(PUNJAB_DISTRICTS.keys())
+    current_dist_idx = district_keys.index(st.session_state.district_key)
+    chosen_dist_key = st.selectbox(
+        T["district_lbl"],
+        options=district_keys,
+        index=current_dist_idx,
+        format_func=lambda k: PUNJAB_DISTRICTS[k]["ur" if is_ur else "en"],
+    )
+    st.session_state.district_key = chosen_dist_key
+    district_display_name = PUNJAB_DISTRICTS[chosen_dist_key]["ur" if is_ur else "en"]
+
+    force_offline = st.toggle("📡 آف لائن موڈ (بغیر انٹرنیٹ)" if is_ur else "📡 Village Offline Mode (No Internet)", value=False)
     judge_mode = st.toggle("👨‍⚖️ Judge Demo Mode (Technical RAG & Tests)", value=False)
 
     st.divider()
-    st.subheader("📄 Upload Govt Crop PDF")
+    st.subheader("📄 سرکاری PDF اپ لوڈ کریں" if is_ur else "📄 Upload Govt Crop PDF")
     govt_pdfs = st.file_uploader(
         "Upload Punjab / AARI Crop PDFs",
         type=["pdf"],
@@ -217,7 +232,7 @@ render(data);
 </body>
 </html>"""
     st.download_button(
-        "📥 Download Offline HTML App",
+        "📥 آف لائن ایپ ڈاؤن لوڈ کریں" if is_ur else "📥 Download Offline HTML App",
         data=offline_html,
         file_name="Kisan_Dost_Offline_Pocket.html",
         mime="text/html",
@@ -228,7 +243,7 @@ lang_col1, lang_col2 = st.columns(2)
 with lang_col1:
     if st.button(
         "اردو",
-        type="primary" if st.session_state.ui_lang == "Urdu" else "secondary",
+        type="primary" if is_ur else "secondary",
         use_container_width=True,
     ):
         st.session_state.ui_lang = "Urdu"
@@ -237,18 +252,14 @@ with lang_col1:
 with lang_col2:
     if st.button(
         "English",
-        type="primary" if st.session_state.ui_lang == "English" else "secondary",
+        type="primary" if not is_ur else "secondary",
         use_container_width=True,
     ):
         st.session_state.ui_lang = "English"
         st.session_state.issue_idx = None
         st.rerun()
 
-lang = st.session_state.ui_lang
-is_ur = lang == "Urdu"
-T = UI[lang]
-
-# Dynamic RTL/LTR alignment for headings, textareas, and soft highlight for selected masla
+# Dynamic RTL/LTR alignment + clean slip heading styling (no anchor link icon)
 st.markdown(
     f"""
     <style>
@@ -257,7 +268,6 @@ st.markdown(
         text-align: {'right' if is_ur else 'left'} !important;
         font-size: 1.05rem !important;
     }}
-    /* Soft Emerald Highlight for Selected Masla (Distinct from Deep Green Crop Button) */
     .selected-masla-box {{
         background-color: #d1fae5;
         border: 2px solid #059669;
@@ -269,16 +279,22 @@ st.markdown(
         margin-bottom: 8px;
         box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15);
     }}
+    .slip-heading {{
+        color: #92400e;
+        font-size: 1.12rem;
+        font-weight: 800;
+        margin: 0 0 10px 0;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# 6. HERO BANNER
+# 6. HERO BANNER (DISTRICT NAME IN URDU FOR URDU MODE, ENGLISH FOR ENGLISH MODE)
 st.markdown(
     f"""
     <div class="hero-box" dir="{'rtl' if is_ur else 'ltr'}" style="text-align:{'right' if is_ur else 'left'};">
-        <div class="hero-title">🌾 {T["title"]} <span class="hero-gold">• {district}</span></div>
+        <div class="hero-title">🌾 {T["title"]} <span class="hero-gold">• {district_display_name}</span></div>
         <div class="hero-sub">{T["subtitle"]}</div>
     </div>
     """,
@@ -286,7 +302,7 @@ st.markdown(
 )
 
 # 7. 3-BLOCK WEATHER METRIC CARD + ADVISORY BANNER
-weather_info = weather_function_tool(district, offline=force_offline)
+weather_info = weather_function_tool(chosen_dist_key, offline=force_offline)
 if is_ur:
     alert_html = f"<div class='weather-advisory-ur'>⚠️ موسمی انتباہ: {' | '.join(weather_info['alerts_ur'])}</div>"
 else:
@@ -315,7 +331,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP & 4 ISSUES (RTL IN URDU: CROPS ON RIGHT, ISSUES ON LEFT; LTR IN ENGLISH: CROPS ON LEFT, ISSUES ON RIGHT)
+# 8. SIDE-BY-SIDE CROP & 4 ISSUES (RTL IN URDU, LTR IN ENGLISH)
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
 active_crop_name = crop_names[st.session_state.crop_idx]
@@ -326,7 +342,6 @@ else:
     crops_col, issues_col = st.columns([1, 1.35])
 
 with crops_col:
-    # Step 1 badge placed BEFORE the sentence in both Urdu (RTL) and English (LTR)
     st.markdown(
         f"""
         <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
@@ -348,7 +363,6 @@ with crops_col:
             st.rerun()
 
 with issues_col:
-    # Step 2 badge placed BEFORE the sentence in both Urdu (RTL) and English (LTR)
     st.markdown(
         f"""
         <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
@@ -361,7 +375,6 @@ with issues_col:
     diseases = current_catalog[active_crop_name]
     for idx, (d_label, d_prompt) in enumerate(diseases.items()):
         if st.session_state.issue_idx == idx:
-            # Soft medium emerald highlight when selected (not too dark)
             st.markdown(f"<div class='selected-masla-box' dir='{'rtl' if is_ur else 'ltr'}'>✓ {d_label}</div>", unsafe_allow_html=True)
         else:
             if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", type="secondary", use_container_width=True):
@@ -379,7 +392,7 @@ with issues_col:
 
 st.markdown("---")
 
-# 9. ALTERNATIVE INPUT METHODS (ALIGNED RTL IN URDU, LTR IN ENGLISH)
+# 9. ALTERNATIVE INPUT METHODS
 st.markdown(
     f"<h3 dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; color:#1b2e23;'>{T['input_sec']}</h3>",
     unsafe_allow_html=True,
@@ -480,7 +493,7 @@ def trigger_pipeline(input_str: str):
                     out = run_5_stage_workflow(
                         api_key=groq_api_key,
                         query_text=input_str,
-                        district=district,
+                        district=PUNJAB_DISTRICTS[chosen_dist_key]["en"],
                         weather_info=weather_info,
                         status_box=status_box,
                         progress_bar=progress,
@@ -493,7 +506,7 @@ def trigger_pipeline(input_str: str):
                 out = run_5_stage_workflow(
                     api_key=groq_api_key,
                     query_text=input_str,
-                    district=district,
+                    district=PUNJAB_DISTRICTS[chosen_dist_key]["en"],
                     weather_info=weather_info,
                     status_box=dummy,
                     progress_bar=dummy,
@@ -575,7 +588,7 @@ if out:
         salt_str = str(out.get("generic_salt_en", "")).lower()
         no_chem = (not chem_needed) or ("none" in salt_str) or ("do not buy" in salt_str)
 
-        # URDU VERSION: Pure Urdu Action Plan + Roman Urdu + Urdu Khad-Shop Slip (No English Agronomist Brief)
+        # URDU VERSION: Pure Urdu Action Plan + Roman Urdu + Urdu Khad-Shop Slip
         if is_ur:
             left_slip_col, right_advice_col = st.columns(2)
             with right_advice_col:
@@ -596,7 +609,7 @@ if out:
                     st.markdown(
                         f"""
                         <div class="urdu-panel" style="font-size:1.05rem; line-height:1.8;">
-                            <h4 style="color:#065f46; margin:0 0 8px 0;">{T["no_chem_head"]}</h4>
+                            <div class="slip-heading" style="color:#065f46;">{T["no_chem_head"]}</div>
                             <p style="margin:4px 0;"><strong>حیثیت:</strong> {out.get("generic_salt_ur", "کوئی دوائی یا اسپرے درکار نہیں")}</p>
                             <p style="margin:4px 0;"><strong>ہدایت:</strong> {out.get("dosage_note_ur", "اوپر دی گئی غیر کیمیائی ہدایات پر عمل کریں۔")}</p>
                             <p style="margin:4px 0;"><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</p>
@@ -608,8 +621,8 @@ if out:
                     st.markdown(
                         f"""
                         <div class="khad-slip" dir="rtl" style="text-align:right;">
-                            <h4>{T["slip_head"]}</h4>
-                            <p><strong>ضلع:</strong> {district}</p>
+                            <div class="slip-heading">{T["slip_head"]}</div>
+                            <p><strong>ضلع:</strong> {district_display_name}</p>
                             <p><strong>مستند زرعی سالٹ:</strong> {out.get("generic_salt_ur", out.get("generic_salt_en", ""))}</p>
                             <p><strong>موسم اور اسپرے کی احتیاط:</strong> {out.get("dosage_note_ur", "")}</p>
                             <p><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</p>
@@ -622,18 +635,19 @@ if out:
                     with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
                         st.code(out.get("raw_docs", ""), language="text")
 
-        # ENGLISH VERSION: English Agronomist Brief + English Khad-Shop Slip + Roman Urdu Action Plan
+        # ENGLISH VERSION: Pure English Farmer Action Plan + English Khad-Shop Slip (No Roman Urdu Clutter)
         else:
-            left_col, right_col = st.columns(2)
-            with left_col:
-                st.subheader(T["brief_head"])
-                st.markdown(f"<div class='result-card'>{out.get('extension_officer_brief_en', '')}</div>", unsafe_allow_html=True)
+            left_slip_col, right_plan_col = st.columns(2)
+            with right_plan_col:
+                st.subheader(T["action_head"])
+                st.markdown(f"<div class='result-card' style='font-size:1.02rem; line-height:1.75;'>{out.get('extension_officer_brief_en', '')}</div>", unsafe_allow_html=True)
 
+            with left_slip_col:
                 if no_chem:
                     st.markdown(
                         f"""
                         <div class="urdu-panel" style="direction:ltr; text-align:left; font-size:1.0rem; line-height:1.6;">
-                            <h4 style="color:#065f46; margin:0 0 6px 0;">{T["no_chem_head"]}</h4>
+                            <div class="slip-heading" style="color:#065f46;">{T["no_chem_head"]}</div>
                             <p style="margin:4px 0;"><strong>Status:</strong> {out.get("generic_salt_en", "No chemical spray required.")}</p>
                             <p style="margin:4px 0;"><strong>Guidance:</strong> {out.get("dosage_note_en", "Follow non-chemical cultural / cooling steps above.")}</p>
                             <p style="margin:4px 0;"><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
@@ -645,8 +659,8 @@ if out:
                     st.markdown(
                         f"""
                         <div class="khad-slip">
-                            <h4>{T["slip_head"]}</h4>
-                            <p><strong>District:</strong> {district}</p>
+                            <div class="slip-heading">{T["slip_head"]}</div>
+                            <p><strong>District:</strong> {district_display_name}</p>
                             <p><strong>Verified Generic Active Salt:</strong> {out.get("generic_salt_en", "Consult 0800-17000")}</p>
                             <p><strong>Weather & Spray Timing Rule:</strong> {out.get("dosage_note_en", "")}</p>
                             <p><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</p>
@@ -658,15 +672,3 @@ if out:
                 if judge_mode:
                     with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
                         st.code(out.get("raw_docs", ""), language="text")
-
-            with right_col:
-                st.subheader(T["urdu_head"])
-                st.markdown(
-                    f"""
-                    <div class="result-card">
-                        <strong style="color:#b45309;">{T['roman_lbl']}</strong><br><br>
-                        {out.get("farmer_advice_roman_urdu", "")}
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
