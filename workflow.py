@@ -1,6 +1,7 @@
 import io
 import json
 import base64
+from PIL import Image
 from groq import Groq
 from tools import vectorstore_tool
 
@@ -58,7 +59,13 @@ def transcribe_voice_note(api_key: str, audio_bytes: bytes, stt_model: str = "wh
 
 def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qwen/qwen3.8-27b", ui_lang: str = "Urdu") -> str:
     client = Groq(api_key=api_key)
-    b64_img = base64.b64encode(image_bytes).decode("utf-8")
+    # Resize image to max 512x512 JPEG so it stays well under Groq Free-tier token limits
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    img.thumbnail((512, 512))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=80)
+    b64_img = base64.b64encode(buf.getvalue()).decode("utf-8")
+
     lang_instruction = (
         "Write your 2-sentence symptom description strictly in clear Urdu script (اردو)."
         if ui_lang == "Urdu"
@@ -73,9 +80,8 @@ def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qw
                     {
                         "type": "text",
                         "text": (
-                            "You are a Punjab Agriculture visual inspection assistant. Identify the crop or fruit/vegetable "
-                            f"and describe ONLY visible symptoms in 2 short sentences. {lang_instruction} "
-                            "If blurry or not a plant/produce, reply strictly 'UNCLEAR_IMAGE'."
+                            "Identify the crop and describe ONLY visible leaf/plant symptoms in 2 short sentences. "
+                            f"{lang_instruction} If blurry or not a plant, reply 'UNCLEAR_IMAGE'."
                         ),
                     },
                     {
@@ -85,6 +91,7 @@ def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qw
                 ],
             }
         ],
+        max_tokens=180,
         temperature=0.0,
     )
     return resp.choices[0].message.content.strip()
