@@ -4,6 +4,7 @@ import json
 import streamlit as st
 from tools import PUNJAB_DISTRICTS, weather_function_tool, get_all_knowledge_chunks
 from workflow import (
+    transliterate_to_urdu,
     transcribe_voice_note,
     analyze_crop_photo,
     offline_fallback,
@@ -22,14 +23,16 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-def clean_urdu_text(text: str) -> str:
-    """Removes stray '?' between numbers and converts dashes/°C/units into clean Urdu."""
+def clean_urdu_text(text: str, allow_questions: bool = False) -> str:
+    """Replaces dashes, °C, units, and stray '?'/'؟' (converting them to Urdu full stops '۔' in advice/parchi)."""
     if not text:
         return ""
     text = re.sub(r"(\d+)\s*[\u2010-\u2015\-\?؟]\s*(\d+)", r"\1 سے \2", text)
     text = re.sub(r"(\d+(?:\.\d+)?)\s*°\s*[Cc]", r"\1 ڈگری سینٹی گریڈ", text)
     text = text.replace("km/h", "کلومیٹر فی گھنٹہ").replace(">", "زیادہ از ").replace("<", "کم از ")
     text = text.replace("\ufffd", "")
+    if not allow_questions:
+        text = text.replace("؟", "۔").replace("?", "۔")
     return text
 
 def format_steps_html(text: str, is_urdu: bool = False) -> str:
@@ -37,7 +40,7 @@ def format_steps_html(text: str, is_urdu: bool = False) -> str:
     if not text:
         return ""
     if is_urdu:
-        text = clean_urdu_text(text)
+        text = clean_urdu_text(text, allow_questions=False)
     cleaned = re.sub(r"\s+(?=(?:\d+|[١٢٣٤٥٦٧٨٩])\.\s)", "<br><br>• ", text.strip())
     if re.match(r"^(?:\d+|[١٢٣٤٥٦٧٨٩])\.\s", cleaned):
         cleaned = "• " + cleaned
@@ -56,12 +59,14 @@ UI = {
         "crop_col_head": "فصل منتخب کریں",
         "step2_num": "٢",
         "issue_col_head": "اس فصل کا مسئلہ منتخب کریں",
+        "pick_crop_first": "👈 پہلے دائیں طرف سے اپنی فصل منتخب کریں تاکہ اس کے مسائل ظاہر ہوں",
         "input_sec": "یا اپنا مسئلہ خود بتائیں (نیا سوال لکھیں، بولیں یا تصویر لگائیں)",
         "btn_text": "⌨️ نیا سوال لکھیں",
         "btn_voice": "🎙️ اردو / پنجابی آواز",
         "btn_photo": "📸 پتے / فصل کی تصویر",
         "query_lbl": "آپ کا سوال / منتخب کردہ مسئلہ:",
-        "query_ph": "یہاں اپنی فصل کا مسئلہ لکھیں یا اوپر سے کوئی مسئلہ منتخب کریں...",
+        "query_ph": "یہاں اپنی فصل کا مسئلہ لکھیں (رومن اردو یا اردو میں)...",
+        "convert_ur_btn": "🔄 رومن اردو کو اردو رسم الخط میں بدلیں",
         "run_btn": "🌾 زرعی مشورہ حاصل کریں",
         "spinner": "موسم اور سرکاری ہدایات کے مطابق مشورہ تیار ہو رہا ہے...",
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
@@ -85,6 +90,7 @@ UI = {
         "crop_col_head": "Select Crop",
         "step2_num": "2",
         "issue_col_head": "Select Issue for This Crop",
+        "pick_crop_first": "👈 Click a crop on the left first to view its 4 common issues",
         "input_sec": "Or Describe Your Own Problem (Write, Speak, or Upload Photo)",
         "btn_text": "⌨️ Write New Question",
         "btn_voice": "🎙️ Speak Voice Note",
@@ -160,13 +166,13 @@ CROP_CATALOG = {
     },
 }
 
-# 3. SESSION STATE
+# 3. SESSION STATE (NO DEFAULT CROP OR INPUT MODE SELECTED ON INITIAL LOAD)
 for key, val in {
     "ui_lang": "Urdu",
     "district_key": "multan",
-    "crop_idx": 0,
+    "crop_idx": None,
     "issue_idx": None,
-    "active_mode": "text",
+    "active_mode": None,
     "query_text": "",
     "workflow_out": None,
 }.items():
@@ -302,6 +308,16 @@ st.markdown(
         margin-bottom: 8px;
         box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15);
     }}
+    .placeholder-card {{
+        background-color: #ffffff;
+        border: 1.5px dashed #94a3b8;
+        color: #475569;
+        border-radius: 14px;
+        padding: 28px 18px;
+        text-align: center;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -321,7 +337,8 @@ st.markdown(
 # 7. 3-BLOCK WEATHER METRIC CARD + ADVISORY BANNER
 weather_info = weather_function_tool(chosen_dist_key, offline=force_offline)
 if is_ur:
-    alert_html = f"<div class='weather-advisory-ur'>⚠️ موسمی انتباہ: {' | '.join(weather_info['alerts_ur'])}</div>"
+    clean_alerts_ur = [clean_urdu_text(a, allow_questions=False) for a in weather_info["alerts_ur"]]
+    alert_html = f"<div class='weather-advisory-ur'>⚠️ موسمی انتباہ: {' | '.join(clean_alerts_ur)}</div>"
 else:
     alert_html = f"<div class='weather-advisory-en'>⚠️ Weather Advisory: {' | '.join(weather_info['alerts_en'])}</div>"
 
@@ -348,10 +365,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP & 4 ISSUES (QUICK PRESET MENU)
+# 8. SIDE-BY-SIDE CROP & 4 ISSUES (NO DEFAULT CROP SELECTED ON LOAD)
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
-active_crop_name = crop_names[st.session_state.crop_idx]
 
 if is_ur:
     issues_col, crops_col = st.columns([1.35, 1])
@@ -380,29 +396,43 @@ with crops_col:
             st.rerun()
 
 with issues_col:
-    st.markdown(
-        f"""
-        <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-            <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
-            <span style="font-size:1.25rem; font-weight:800; color:#78350f;">{T['issue_col_head']} ({active_crop_name})</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    diseases = current_catalog[active_crop_name]
-    for idx, (d_label, d_prompt) in enumerate(diseases.items()):
-        if st.session_state.issue_idx == idx:
-            st.markdown(f"<div class='selected-masla-box' dir='{'rtl' if is_ur else 'ltr'}'>✓ {d_label}</div>", unsafe_allow_html=True)
-        else:
-            if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", type="secondary", use_container_width=True):
-                st.session_state.issue_idx = idx
-                st.session_state.active_mode = "preset"
-                st.session_state.query_text = d_prompt
-                st.session_state.workflow_out = None
-                st.rerun()
+    if st.session_state.crop_idx is None:
+        st.markdown(
+            f"""
+            <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
+                <span style="font-size:1.25rem; font-weight:800; color:#78350f;">{T['issue_col_head']}</span>
+            </div>
+            <div class="placeholder-card">{T['pick_crop_first']}</div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        active_crop_name = crop_names[st.session_state.crop_idx]
+        st.markdown(
+            f"""
+            <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
+                <span style="font-size:1.25rem; font-weight:800; color:#78350f;">{T['issue_col_head']} ({active_crop_name})</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        diseases = current_catalog[active_crop_name]
+        for idx, (d_label, d_prompt) in enumerate(diseases.items()):
+            if st.session_state.issue_idx == idx:
+                st.markdown(f"<div class='selected-masla-box' dir='{'rtl' if is_ur else 'ltr'}'>✓ {d_label}</div>", unsafe_allow_html=True)
+            else:
+                if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", type="secondary", use_container_width=True):
+                    st.session_state.issue_idx = idx
+                    st.session_state.active_mode = None
+                    st.session_state.query_text = d_prompt
+                    st.session_state.workflow_out = None
+                    st.rerun()
 
     if judge_mode:
         if st.button(T["vague_btn"], key="judge_vague_btn", use_container_width=True):
+            st.session_state.crop_idx = None
             st.session_state.issue_idx = None
             st.session_state.active_mode = "text"
             st.session_state.query_text = "میری فصل کے پتے عجیب ہو رہے ہیں۔" if is_ur else "My crop leaves look weird."
@@ -411,7 +441,7 @@ with issues_col:
 
 st.markdown("---")
 
-# 9. CUSTOM INPUT METHODS (CLICKING WRITE / VOICE / PHOTO CLEARS OLD PRESET SELECTION)
+# 9. CUSTOM INPUT METHODS (NO BUTTON SELECTED BY DEFAULT ON LOAD)
 st.markdown(
     f"<h3 dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; color:#1b2e23;'>{T['input_sec']}</h3>",
     unsafe_allow_html=True,
@@ -424,6 +454,7 @@ with m1:
         use_container_width=True,
     ):
         st.session_state.active_mode = "text"
+        st.session_state.crop_idx = None
         st.session_state.issue_idx = None
         st.session_state.query_text = ""
         st.session_state.workflow_out = None
@@ -435,6 +466,7 @@ with m2:
         use_container_width=True,
     ):
         st.session_state.active_mode = "voice"
+        st.session_state.crop_idx = None
         st.session_state.issue_idx = None
         st.session_state.query_text = ""
         st.session_state.workflow_out = None
@@ -446,6 +478,7 @@ with m3:
         use_container_width=True,
     ):
         st.session_state.active_mode = "photo"
+        st.session_state.crop_idx = None
         st.session_state.issue_idx = None
         st.session_state.query_text = ""
         st.session_state.workflow_out = None
@@ -491,7 +524,7 @@ elif st.session_state.active_mode == "photo":
                     except Exception as e:
                         st.error(f"Vision error: {e}")
 
-# 10. EDITABLE QUERY BOX & RUN BUTTON
+# 10. EDITABLE QUERY BOX, ROMAN-TO-URDU BUTTON & RUN BUTTON
 st.markdown(
     f"<div dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; font-weight:700; margin-top:8px;'>{T['query_lbl']}</div>",
     unsafe_allow_html=True,
@@ -503,6 +536,22 @@ edited_query = st.text_area(
     placeholder=T["query_ph"],
     label_visibility="collapsed",
 )
+
+# 1-Click Roman Urdu -> Urdu Script Converter Button (Shown in Urdu Mode)
+if is_ur:
+    if st.button(T["convert_ur_btn"], type="secondary"):
+        if not edited_query.strip():
+            st.warning("پہلے نیچے خانے میں رومن اردو میں اپنا مسئلہ لکھیں۔")
+        elif force_offline or not groq_api_key:
+            st.warning("اردو رسم الخط میں تبدیلی کے لیے انٹرنیٹ اور Groq API Key درکار ہے۔")
+        else:
+            with st.spinner("اردو میں تبدیل کیا جا رہا ہے..."):
+                try:
+                    urdu_converted = transliterate_to_urdu(groq_api_key, edited_query.strip(), model_name=selected_model)
+                    st.session_state.query_text = urdu_converted
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Conversion error: {e}")
 
 class SilentTracker:
     def write(self, *args, **kwargs):
@@ -549,7 +598,12 @@ if st.button(T["run_btn"], type="primary", use_container_width=True):
         st.warning("براہ کرم اوپر سے کوئی فصل اور مسئلہ منتخب کریں یا اپنا سوال لکھیں۔" if is_ur else "Please select a crop and issue above or type your question first.")
     else:
         try:
-            trigger_pipeline(edited_query.strip())
+            query_to_run = edited_query.strip()
+            # Auto-convert Roman Urdu to Urdu script in Urdu mode if user typed English letters
+            if is_ur and not force_offline and groq_api_key and re.search(r"[a-zA-Z]{3,}", query_to_run):
+                query_to_run = transliterate_to_urdu(groq_api_key, query_to_run, model_name=selected_model)
+            trigger_pipeline(query_to_run)
+            st.rerun()
         except Exception as err:
             st.error(f"Execution error: {err}")
 
@@ -560,7 +614,7 @@ if out:
         st.warning(T["clarify_head"])
         st.caption(T["clarify_sub"])
         if is_ur:
-            urdu_list = "<br>".join([f"• {clean_urdu_text(q)}" for q in out.get("questions_urdu", [])])
+            urdu_list = "<br>".join([f"• {clean_urdu_text(q, allow_questions=True)}" for q in out.get("questions_urdu", [])])
             st.markdown(f"<div class='pro-card'><div class='pro-card-body-ur'>{urdu_list}</div></div>", unsafe_allow_html=True)
         else:
             en_list = "<br>".join([f"• {q}" for q in out.get("questions_en", [])])
@@ -572,7 +626,10 @@ if out:
         )
         if st.button(T["reply_btn"], type="primary"):
             if user_reply.strip():
-                merged = f"{st.session_state.query_text} | Clarification Answer: {user_reply.strip()}"
+                reply_clean = user_reply.strip()
+                if is_ur and not force_offline and groq_api_key and re.search(r"[a-zA-Z]{3,}", reply_clean):
+                    reply_clean = transliterate_to_urdu(groq_api_key, reply_clean, model_name=selected_model)
+                merged = f"{st.session_state.query_text} | جواب: {reply_clean}"
                 trigger_pipeline(merged)
                 st.rerun()
             else:
@@ -642,8 +699,8 @@ if out:
                     unsafe_allow_html=True,
                 )
 
-            salt_ur = clean_urdu_text(out.get("generic_salt_ur", out.get("generic_salt_en", "")))
-            note_ur = clean_urdu_text(out.get("dosage_note_ur", ""))
+            salt_ur = clean_urdu_text(out.get("generic_salt_ur", out.get("generic_salt_en", "")), allow_questions=False)
+            note_ur = clean_urdu_text(out.get("dosage_note_ur", ""), allow_questions=False)
 
             if no_chem:
                 st.markdown(
