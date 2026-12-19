@@ -10,6 +10,28 @@ ADVISOR_SYSTEM_PROMPT = (
     "rules or uploaded official government PDFs provided to you. Always output valid JSON."
 )
 
+def transliterate_to_urdu(api_key: str, roman_text: str, model_name: str = "openai/gpt-oss-120b") -> str:
+    """Converts Roman Urdu or English farmer input into clean Urdu script (اردو)."""
+    if not roman_text.strip():
+        return ""
+    client = Groq(api_key=api_key)
+    resp = client.chat.completions.create(
+        model=model_name,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are an Urdu script transliterator for Pakistani farmers. "
+                    "Convert the user's Roman Urdu (or English) sentence into natural, simple Urdu script (اردو). "
+                    "Output ONLY the Urdu sentence with no extra explanation or question marks."
+                ),
+            },
+            {"role": "user", "content": roman_text},
+        ],
+        temperature=0.0,
+    )
+    return resp.choices[0].message.content.strip()
+
 def transcribe_voice_note(api_key: str, audio_bytes: bytes, stt_model: str = "whisper-large-v3", ui_lang: str = "Urdu") -> dict:
     client = Groq(api_key=api_key)
     audio_file = io.BytesIO(audio_bytes)
@@ -128,7 +150,7 @@ def run_5_stage_workflow(
 ) -> dict:
     client = Groq(api_key=api_key)
 
-    # STAGE 1: PLANNING & AMBIGUITY GATE (PURE URDU + PURE ENGLISH QUESTIONS)
+    # STAGE 1: PLANNING & AMBIGUITY GATE
     status_box.write("⏳ **Stage 1/5: Planning & Ambiguity Gate...**")
     p1 = f"""
     Analyze farmer/operator input: "{query_text}".
@@ -180,6 +202,7 @@ def run_5_stage_workflow(
     3. Set "chemical_needed": false whenever the issue is non-chemical (e.g. post-harvest cooling, urea/irrigation timing, bacterial blight, loose smut, or INCORRECT grade).
     4. NEVER recommend commercial pesticide brand names—extract ONLY the generic active ingredient from REFINED KNOWLEDGE.
     5. Integrate the 72h District Weather Alert into both Urdu and English spray/harvesting rules.
+    6. NEVER use question marks or en-dashes in Urdu advice or dosage notes—use Urdu full stops (۔) and words like 'سے' instead of dashes.
 
     Return JSON with exact keys:
     - "severity_level": "HIGH_RISK", "MODERATE", or "ROUTINE"
