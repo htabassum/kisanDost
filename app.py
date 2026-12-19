@@ -22,10 +22,20 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-def format_steps_html(text: str) -> str:
-    """Formats numbered steps (1., 2., ١., ٢.) onto clean readable lines."""
+def clean_urdu_text(text: str) -> str:
+    """Replaces en-dashes and English units in Urdu RTL text so no '?' or flipped numbers appear."""
     if not text:
         return ""
+    text = re.sub(r"(\d+)\s*[–—\-؟]\s*(\d+)", r"\1 سے \2", text)
+    text = text.replace("km/h", "کلومیٹر فی گھنٹہ").replace(">", "زیادہ از ").replace("<", "کم از ")
+    return text
+
+def format_steps_html(text: str, is_urdu: bool = False) -> str:
+    """Formats numbered steps onto clean readable lines and cleans Urdu punctuation."""
+    if not text:
+        return ""
+    if is_urdu:
+        text = clean_urdu_text(text)
     cleaned = re.sub(r"\s+(?=(?:\d+|[١٢٣٤٥٦٧٨٩])\.\s)", "<br><br>• ", text.strip())
     if re.match(r"^(?:\d+|[١٢٣٤٥٦٧٨٩])\.\s", cleaned):
         cleaned = "• " + cleaned
@@ -58,6 +68,7 @@ UI = {
         "urdu_head": "🌾 کسان کے لیے عملی ہدایات (اردو)",
         "roman_lbl": "📱 رومن اردو ہدایات (Roman Urdu)",
         "slip_head": "🧾 کھاد اور زرعی ادویات کی پرچی (اصل سالٹ کا نام)",
+        "slip_dl": "📥 پرچی محفوظ / ڈاؤن لوڈ کریں",
         "no_chem_head": "✅ دوائی یا اسپرے خریدنے کی ضرورت نہیں",
         "vague_btn": "🧪 مبہم سوال ٹیسٹ (صرف ججز کے لیے)",
     },
@@ -85,6 +96,7 @@ UI = {
         "reply_btn": "🔄 Submit Answers & Get Advice",
         "action_head": "🌾 Farmer Action Plan",
         "slip_head": "🧾 Khad-Shop Generic Salt Buying Slip (Stop Dealer Markups)",
+        "slip_dl": "📥 Download Buying Slip (.txt)",
         "no_chem_head": "✅ No Chemical Spray Needed (Save Your Money)",
         "vague_btn": "🧪 Vague Query Test (For Judges Only)",
     },
@@ -528,14 +540,14 @@ if st.button(T["run_btn"], type="primary", use_container_width=True):
         except Exception as err:
             st.error(f"Execution error: {err}")
 
-# 11. VIBRANT PROFESSIONAL OUTPUT CARDS
+# 11. VIBRANT PROFESSIONAL OUTPUT CARDS + DOWNLOADABLE PARCHI
 out = st.session_state.workflow_out
 if out:
     if out.get("status") == "NEEDS_CLARIFICATION":
         st.warning(T["clarify_head"])
         st.caption(T["clarify_sub"])
         if is_ur:
-            urdu_list = "<br>".join([f"• {q}" for q in out.get("questions_urdu", [])])
+            urdu_list = "<br>".join([f"• {clean_urdu_text(q)}" for q in out.get("questions_urdu", [])])
             st.markdown(f"<div class='pro-card'><div class='pro-card-body-ur'>{urdu_list}</div></div>", unsafe_allow_html=True)
         else:
             en_list = "<br>".join([f"• {q}" for q in out.get("questions_en", [])])
@@ -591,11 +603,11 @@ if out:
         salt_str = str(out.get("generic_salt_en", "")).lower()
         no_chem = (not chem_needed) or ("none" in salt_str) or ("do not buy" in salt_str)
 
-        # URDU MODE: Balanced 2-Column Action Cards + Full-Width Official Buying Slip Below
+        # URDU MODE: Balanced 2-Column Action Cards + Full-Width Official Buying Slip + Download Button
         if is_ur:
             col_roman, col_urdu = st.columns(2)
             with col_urdu:
-                urdu_steps = format_steps_html(out.get("farmer_advice_urdu", ""))
+                urdu_steps = format_steps_html(out.get("farmer_advice_urdu", ""), is_urdu=True)
                 st.markdown(
                     f"""
                     <div class="pro-card">
@@ -607,7 +619,7 @@ if out:
                 )
 
             with col_roman:
-                roman_steps = format_steps_html(out.get("farmer_advice_roman_urdu", ""))
+                roman_steps = format_steps_html(out.get("farmer_advice_roman_urdu", ""), is_urdu=False)
                 st.markdown(
                     f"""
                     <div class="pro-card">
@@ -618,14 +630,16 @@ if out:
                     unsafe_allow_html=True,
                 )
 
-            # Full-Width Structured Voucher Card (Receipt Style)
+            salt_ur = clean_urdu_text(out.get("generic_salt_ur", out.get("generic_salt_en", "")))
+            note_ur = clean_urdu_text(out.get("dosage_note_ur", ""))
+
             if no_chem:
                 st.markdown(
                     f"""
                     <div class="safe-voucher" dir="rtl" style="text-align:right;">
                         <div class="pro-card-header-green">{T["no_chem_head"]}</div>
-                        <div class="safe-row"><strong>حیثیت:</strong> {out.get("generic_salt_ur", "کوئی دوائی یا اسپرے درکار نہیں")}</div>
-                        <div class="safe-row"><strong>ہدایت:</strong> {out.get("dosage_note_ur", "اوپر دی گئی غیر کیمیائی ہدایات پر عمل کریں۔")}</div>
+                        <div class="safe-row"><strong>حیثیت:</strong> {salt_ur}</div>
+                        <div class="safe-row"><strong>ہدایت:</strong> {note_ur}</div>
                         <div class="safe-row"><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</div>
                     </div>
                     """,
@@ -637,17 +651,30 @@ if out:
                     <div class="receipt-card" dir="rtl" style="text-align:right;">
                         <div class="pro-card-header-amber">{T["slip_head"]}</div>
                         <div class="receipt-row"><strong>ضلع:</strong> {district_display_name}</div>
-                        <div class="receipt-row"><strong>مستند زرعی سالٹ:</strong> {out.get("generic_salt_ur", out.get("generic_salt_en", ""))}</div>
-                        <div class="receipt-row"><strong>موسم اور اسپرے کی احتیاط:</strong> {out.get("dosage_note_ur", "")}</div>
+                        <div class="receipt-row"><strong>مستند زرعی سالٹ:</strong> {salt_ur}</div>
+                        <div class="receipt-row"><strong>موسم اور اسپرے کی احتیاط:</strong> {note_ur}</div>
                         <div class="receipt-row"><strong>سرکاری ہیلپ لائن:</strong> 17000-0800 (محکمہ زراعت پنجاب)</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+                parchi_txt = (
+                    f"کسان دوست — مستند زرعی خریداری پرچی\n"
+                    f"ضلع: {district_display_name}\n"
+                    f"مستند زرعی سالٹ: {salt_ur}\n"
+                    f"موسم اور اسپرے کی احتیاط: {note_ur}\n"
+                    f"سرکاری ہیلپ لائن: 0800-17000 (محکمہ زراعت پنجاب)\n"
+                )
+                st.download_button(
+                    T["slip_dl"],
+                    data=parchi_txt,
+                    file_name="Kisan_Dost_Parchi.txt",
+                    mime="text/plain",
+                )
 
-        # ENGLISH MODE: Full-Width Clean English Action Plan + Official Generic Salt Slip
+        # ENGLISH MODE: Full-Width Clean English Action Plan + Official Generic Salt Slip + Download Button
         else:
-            en_steps = format_steps_html(out.get("extension_officer_brief_en", ""))
+            en_steps = format_steps_html(out.get("extension_officer_brief_en", ""), is_urdu=False)
             st.markdown(
                 f"""
                 <div class="pro-card">
@@ -658,13 +685,16 @@ if out:
                 unsafe_allow_html=True,
             )
 
+            salt_en = out.get("generic_salt_en", "Consult 0800-17000")
+            note_en = out.get("dosage_note_en", "")
+
             if no_chem:
                 st.markdown(
                     f"""
                     <div class="safe-voucher">
                         <div class="pro-card-header-green">{T["no_chem_head"]}</div>
-                        <div class="safe-row"><strong>Status:</strong> {out.get("generic_salt_en", "No chemical spray required.")}</div>
-                        <div class="safe-row"><strong>Guidance:</strong> {out.get("dosage_note_en", "Follow non-chemical cultural / cooling steps above.")}</div>
+                        <div class="safe-row"><strong>Status:</strong> {salt_en}</div>
+                        <div class="safe-row"><strong>Guidance:</strong> {note_en}</div>
                         <div class="safe-row"><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</div>
                     </div>
                     """,
@@ -676,12 +706,25 @@ if out:
                     <div class="receipt-card">
                         <div class="pro-card-header-amber">{T["slip_head"]}</div>
                         <div class="receipt-row"><strong>District:</strong> {district_display_name}</div>
-                        <div class="receipt-row"><strong>Verified Generic Active Salt:</strong> {out.get("generic_salt_en", "Consult 0800-17000")}</div>
-                        <div class="receipt-row"><strong>Weather & Spray Timing Rule:</strong> {out.get("dosage_note_en", "")}</div>
+                        <div class="receipt-row"><strong>Verified Generic Active Salt:</strong> {salt_en}</div>
+                        <div class="receipt-row"><strong>Weather & Spray Timing Rule:</strong> {note_en}</div>
                         <div class="receipt-row"><strong>Official Helpline:</strong> 0800-17000 (Punjab Agriculture Dept)</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
+                )
+                slip_txt = (
+                    f"Kisan-Dost — Verified Generic Salt Buying Slip\n"
+                    f"District: {district_display_name}\n"
+                    f"Verified Generic Active Salt: {salt_en}\n"
+                    f"Weather & Spray Timing Rule: {note_en}\n"
+                    f"Official Helpline: 0800-17000 (Punjab Agriculture Dept)\n"
+                )
+                st.download_button(
+                    T["slip_dl"],
+                    data=slip_txt,
+                    file_name="Kisan_Dost_Buying_Slip.txt",
+                    mime="text/plain",
                 )
 
         if judge_mode:
