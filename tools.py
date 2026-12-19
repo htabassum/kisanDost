@@ -16,11 +16,16 @@ def weather_function_tool(district_name: str, offline: bool = False) -> dict:
     if offline:
         return {
             "status": "OFFLINE",
-            "summary": f"Offline Mode — Cached PMD Seasonal Calendar for {district_name}",
-            "alerts": ["📡 Live weather paused (offline). Follow seasonal PMD & Punjab Agriculture crop calendar."],
+            "max_temp": "36°C*",
+            "total_rain": "0 mm*",
+            "max_wind": "14 km/h*",
+            "summary": f"Offline Mode — Cached PMD Seasonal Calendar ({district_name})",
+            "alerts_en": ["📡 Live internet off: Follow seasonal PMD & Punjab Agriculture crop calendar."],
+            "alerts_ur": ["📡 انٹرنیٹ بند ہے: محفوظ شدہ موسمی کیلنڈر کے مطابق صبح سویرے آبپاشی یا کٹائی کریں۔"],
         }
+
     lat, lon = PUNJAB_DISTRICTS[district_name]
-    base_url = "https://api.open-meteo.com/v1/forecast"
+    base_url = "https://open-meteo.com"
     url = (
         f"{base_url}?latitude={lat}&longitude={lon}"
         "&daily=temperature_2m_max,precipitation_sum,windspeed_10m_max&timezone=Asia%2FKarachi&forecast_days=3"
@@ -28,32 +33,50 @@ def weather_function_tool(district_name: str, offline: bool = False) -> dict:
     try:
         with urllib.request.urlopen(url, timeout=4) as resp:
             data = json.loads(resp.read().decode())
-        max_temp = max(data["daily"]["temperature_2m_max"])
+        max_temp = round(max(data["daily"]["temperature_2m_max"]), 1)
         total_rain = round(sum(data["daily"]["precipitation_sum"]), 1)
-        max_wind = max(data["daily"]["windspeed_10m_max"])
+        max_wind = round(max(data["daily"]["windspeed_10m_max"]), 1)
 
-        alerts = []
+        alerts_en = []
+        alerts_ur = []
+
         if total_rain > 10:
-            alerts.append("🌧️ STORM/RAIN ALERT: Heavy rain in next 72h — pause harvesting/spraying & cover grain.")
+            alerts_en.append("Heavy rain expected in next 72h — pause harvesting/spraying & cover grain.")
+            alerts_ur.append("آئندہ 72 گھنٹوں میں تیز بارش کا امکان ہے — کٹائی اور اسپرے روک دیں اور اناج ڈھانپ دیں۔")
         elif total_rain > 1:
-            alerts.append("🌦️ RAIN ADVISORY: Keep harvested grain covered; avoid foliar spray/urea before rain.")
+            alerts_en.append("Light rain expected — avoid foliar spray or urea before rain; cover harvested produce.")
+            alerts_ur.append("ہلکی بارش کا امکان ہے — بارش سے پہلے اسپرے یا یوریا کھاد نہ ڈالیں۔")
+
         if max_temp >= 38:
-            alerts.append("🔥 HEATWAVE ALERT: High heat stress — irrigate early morning or evening only; use Evaporative Cool Chamber for harvested produce.")
+            alerts_en.append("High heat stress (>38°C) — avoid midday spraying; irrigate early morning or evening only.")
+            alerts_ur.append("شدید گرمی: دوپہر 12 سے 4 بجے شدید دھوپ میں اسپرے نہ کریں، صبح سویرے آبپاشی کریں۔")
+
         if max_wind >= 25:
-            alerts.append("💨 HIGH WIND WARNING: Avoid pesticide spraying due to wind drift.")
-        if not alerts:
-            alerts.append("☀️ FAVORABLE WINDOW: Dry, stable weather suitable for harvesting, sowing, or spraying.")
+            alerts_en.append("High wind (>25 km/h) — avoid pesticide spraying due to wind drift.")
+            alerts_ur.append("تیز ہوا چل رہی ہے — دوا کے ضیاع سے بچنے کے لیے اسپرے نہ کریں۔")
+
+        if not alerts_en:
+            alerts_en.append("Favorable dry & stable weather window for harvesting, sowing, or spraying.")
+            alerts_ur.append("موسم صاف اور موزوں ہے — کٹائی، بوائی اور صبح کے وقت اسپرے کے لیے مناسب ہے۔")
 
         return {
             "status": "LIVE",
+            "max_temp": f"{max_temp}°C",
+            "total_rain": f"{total_rain} mm",
+            "max_wind": f"{max_wind} km/h",
             "summary": f"72h Max Temp: {max_temp}°C | Expected Rain: {total_rain} mm | Max Wind: {max_wind} km/h",
-            "alerts": alerts,
+            "alerts_en": alerts_en,
+            "alerts_ur": alerts_ur,
         }
     except Exception:
         return {
             "status": "OFFLINE",
-            "summary": f"Offline Fallback — Cached PMD Advisory for {district_name}",
-            "alerts": ["📡 Network unreachable. Using local seasonal Punjab Agriculture guidelines."],
+            "max_temp": "36°C*",
+            "total_rain": "0 mm*",
+            "max_wind": "14 km/h*",
+            "summary": f"Offline Fallback — Cached PMD Advisory ({district_name})",
+            "alerts_en": ["📡 Weather server unreachable — using cached Punjab Agriculture guidelines."],
+            "alerts_ur": ["📡 موسمی سرور دستیاب نہیں — محفوظ شدہ زرعی ہدایات پر عمل کریں۔"],
         }
 
 def extract_pdf_chunks(uploaded_pdfs) -> list[str]:
