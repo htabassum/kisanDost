@@ -21,7 +21,7 @@ if os.path.exists("styles.css"):
     with open("styles.css", "r", encoding="utf-8") as css_file:
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-# 2. SEPARATE URDU & ENGLISH UI TEXT (ZERO MIXING, WINDOWS-SAFE ICONS)
+# 2. SEPARATE URDU & ENGLISH UI TEXT
 UI = {
     "Urdu": {
         "title": "کسان دوست",
@@ -153,7 +153,7 @@ lang = st.session_state.ui_lang
 is_ur = lang == "Urdu"
 T = UI[lang]
 
-# 4. SIDEBAR (DISTRICT OPTIONS IN URDU FOR URDU MODE, ENGLISH FOR ENGLISH MODE)
+# 4. SIDEBAR
 with st.sidebar:
     st.header("⚙️ ترتیبات" if is_ur else "⚙️ Settings")
     default_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
@@ -259,11 +259,11 @@ with lang_col2:
         st.session_state.issue_idx = None
         st.rerun()
 
-# Dynamic RTL/LTR alignment + clean slip heading styling (no anchor link icon)
+# Dynamic RTL/LTR alignment + clean slip heading styling
 st.markdown(
     f"""
     <style>
-    textarea {{
+    textarea, input {{
         direction: {'rtl' if is_ur else 'ltr'} !important;
         text-align: {'right' if is_ur else 'left'} !important;
         font-size: 1.05rem !important;
@@ -290,7 +290,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 6. HERO BANNER (DISTRICT NAME IN URDU FOR URDU MODE, ENGLISH FOR ENGLISH MODE)
+# 6. HERO BANNER
 st.markdown(
     f"""
     <div class="hero-box" dir="{'rtl' if is_ur else 'ltr'}" style="text-align:{'right' if is_ur else 'left'};">
@@ -331,7 +331,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP & 4 ISSUES (RTL IN URDU, LTR IN ENGLISH)
+# 8. SIDE-BY-SIDE CROP & 4 ISSUES
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
 active_crop_name = crop_names[st.session_state.crop_idx]
@@ -392,7 +392,7 @@ with issues_col:
 
 st.markdown("---")
 
-# 9. ALTERNATIVE INPUT METHODS
+# 9. ALTERNATIVE INPUT METHODS (LANGUAGE-AWARE VOICE & PHOTO)
 st.markdown(
     f"<h3 dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; color:#1b2e23;'>{T['input_sec']}</h3>",
     unsafe_allow_html=True,
@@ -424,7 +424,7 @@ with m3:
         st.rerun()
 
 if st.session_state.active_mode == "voice":
-    st.info("🎙️ مائیکروفون بٹن دبا کر اردو، پنجابی یا انگریزی میں بولیں" if is_ur else "🎙️ Tap the microphone below to speak in Urdu, Punjabi, or English:")
+    st.info("🎙️ مائیکروفون بٹن دبا کر اردو میں بولیں" if is_ur else "🎙️ Tap the microphone below to speak in English:")
     audio_note = st.audio_input("Record Voice Note")
     if audio_note is not None and st.button("🎧 آواز کو تحریر میں بدلیں" if is_ur else "🎧 Transcribe Voice", type="primary"):
         if force_offline or not groq_api_key:
@@ -432,10 +432,10 @@ if st.session_state.active_mode == "voice":
         else:
             with st.spinner("آواز کو تحریر میں بدلا جا رہا ہے..." if is_ur else "Transcribing audio..."):
                 try:
-                    stt_res = transcribe_voice_note(groq_api_key, audio_note.getvalue(), stt_model=stt_model)
+                    stt_res = transcribe_voice_note(groq_api_key, audio_note.getvalue(), stt_model=stt_model, ui_lang=lang)
                     st.session_state.query_text = stt_res["transcribed_text"]
                     st.session_state.workflow_out = None
-                    st.success(f"Transcribed: {st.session_state.query_text}")
+                    st.success(stt_res["transcribed_text"])
                 except Exception as e:
                     st.error(f"Voice error: {e}")
 
@@ -452,11 +452,12 @@ elif st.session_state.active_mode == "photo":
             elif st.button("🔍 تصویر چیک کریں" if is_ur else "🔍 Analyze Photo", type="primary"):
                 with st.spinner("تصویر کا معائنہ کیا جا رہا ہے..." if is_ur else "Inspecting photo..."):
                     try:
-                        vis_obs = analyze_crop_photo(groq_api_key, photo_file.getvalue(), vision_model=vision_model)
+                        vis_obs = analyze_crop_photo(groq_api_key, photo_file.getvalue(), vision_model=vision_model, ui_lang=lang)
                         if "UNCLEAR_IMAGE" in vis_obs:
                             st.warning("تصویر واضح نہیں ہے، براہ کرم پتے یا فصل کی قریب سے صاف تصویر لگائیں۔" if is_ur else "Image unclear. Please upload a closer leaf photo.")
                         else:
-                            st.session_state.query_text = f"[Photo Observation]: {vis_obs}"
+                            prefix = "تصویر کا مشاہدہ: " if is_ur else "Photo Observation: "
+                            st.session_state.query_text = f"{prefix}{vis_obs}"
                             st.session_state.workflow_out = None
                             st.success("تصویر کی تشخیص مکمل!" if is_ur else "Visual symptoms extracted!")
                     except Exception as e:
@@ -524,7 +525,7 @@ if st.button(T["run_btn"], type="primary", use_container_width=True):
         except Exception as err:
             st.error(f"Execution error: {err}")
 
-# 11. RENDER RESULTS OR CLARIFICATION RETURN LOOP
+# 11. RENDER RESULTS OR CLARIFICATION RETURN LOOP (PURE URDU VS PURE ENGLISH)
 out = st.session_state.workflow_out
 if out:
     if out.get("status") == "NEEDS_CLARIFICATION":
@@ -534,7 +535,8 @@ if out:
             urdu_list = "<br>".join([f"• {q}" for q in out.get("questions_urdu", [])])
             st.markdown(f"<div class='urdu-panel'>{urdu_list}</div>", unsafe_allow_html=True)
         else:
-            for q in out.get("questions_roman", []):
+            en_qs = out.get("questions_en", [])
+            for q in en_qs:
                 st.write(f"• {q}")
 
         user_reply = st.text_input(
@@ -588,7 +590,6 @@ if out:
         salt_str = str(out.get("generic_salt_en", "")).lower()
         no_chem = (not chem_needed) or ("none" in salt_str) or ("do not buy" in salt_str)
 
-        # URDU VERSION: Pure Urdu Action Plan + Roman Urdu + Urdu Khad-Shop Slip
         if is_ur:
             left_slip_col, right_advice_col = st.columns(2)
             with right_advice_col:
@@ -635,7 +636,6 @@ if out:
                     with st.expander("📚 View Grounded VectorStore Evidence (Judge View)"):
                         st.code(out.get("raw_docs", ""), language="text")
 
-        # ENGLISH VERSION: Pure English Farmer Action Plan + English Khad-Shop Slip (No Roman Urdu Clutter)
         else:
             left_slip_col, right_plan_col = st.columns(2)
             with right_plan_col:
