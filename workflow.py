@@ -10,22 +10,38 @@ ADVISOR_SYSTEM_PROMPT = (
     "rules or uploaded official government PDFs provided to you. Always output valid JSON."
 )
 
-def transcribe_voice_note(api_key: str, audio_bytes: bytes, stt_model: str = "whisper-large-v3") -> dict:
+def transcribe_voice_note(api_key: str, audio_bytes: bytes, stt_model: str = "whisper-large-v3", ui_lang: str = "Urdu") -> dict:
     client = Groq(api_key=api_key)
     audio_file = io.BytesIO(audio_bytes)
     audio_file.name = "farmer_note.wav"
-    transcription = client.audio.transcriptions.create(
-        file=audio_file,
-        model=stt_model,
-        prompt="Farmer speaking in Urdu, Punjabi, or English about crops like wheat, cotton, rice, mango, fertilizer, or pests.",
-        response_format="json",
-        temperature=0.0,
-    )
+    if ui_lang == "Urdu":
+        transcription = client.audio.transcriptions.create(
+            file=audio_file,
+            model=stt_model,
+            language="ur",
+            prompt="کسان گندم، کپاس، چاول، آم، کھاد، یا کیڑوں کے بارے میں اردو میں بات کر رہا ہے۔",
+            response_format="json",
+            temperature=0.0,
+        )
+    else:
+        transcription = client.audio.transcriptions.create(
+            file=audio_file,
+            model=stt_model,
+            language="en",
+            prompt="Farmer speaking about crops like wheat, cotton, rice, mango, fertilizer, or pests.",
+            response_format="json",
+            temperature=0.0,
+        )
     return {"transcribed_text": transcription.text.strip()}
 
-def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qwen/qwen3.8-27b") -> str:
+def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qwen/qwen3.8-27b", ui_lang: str = "Urdu") -> str:
     client = Groq(api_key=api_key)
     b64_img = base64.b64encode(image_bytes).decode("utf-8")
+    lang_instruction = (
+        "Write your 2-sentence symptom description strictly in clear Urdu script (اردو)."
+        if ui_lang == "Urdu"
+        else "Write your 2-sentence symptom description strictly in clear English."
+    )
     resp = client.chat.completions.create(
         model=vision_model,
         messages=[
@@ -36,7 +52,8 @@ def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qw
                         "type": "text",
                         "text": (
                             "You are a Punjab Agriculture visual inspection assistant. Identify the crop or fruit/vegetable "
-                            "and describe ONLY visible symptoms in 2 short sentences. If blurry or not a plant/produce, reply 'UNCLEAR_IMAGE'."
+                            f"and describe ONLY visible symptoms in 2 short sentences. {lang_instruction} "
+                            "If blurry or not a plant/produce, reply strictly 'UNCLEAR_IMAGE'."
                         ),
                     },
                     {
@@ -65,14 +82,14 @@ def groq_json_call(client: Groq, prompt: str, model_name: str) -> dict:
 def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) -> dict:
     q_low = query_text.lower()
     if len(q_low.split()) < 3 and not any(
-        w in q_low for w in ["wheat", "gandum", "گندم", "cotton", "kapas", "کپاس", "rice", "chawal", "چاول", "rust", "peela", "maror", "sundi", "heat", "mango", "آم"]
+        w in q_low for w in ["wheat", "gandum", "گندم", "cotton", "kapas", "کپاس", "rice", "chawal", "چاول", "rust", "peela", "maror", "sundi", "heat", "mango", "آم", "تیلا", "کالا", "سفید", "مروڑ", "سنڈی", "گرمی"]
     ):
         return {
             "status": "NEEDS_CLARIFICATION",
-            "questions_roman": [
-                "Aap ki kon si fasal mutasir hui hai (maslan Gandum, Kapas, Chawal ya Sabzi)?",
-                "Patton ya tanay par kya alamat nazar aa rahi hain?",
-                "Fasal kasht kiye huay kitne din ho gaye hain?",
+            "questions_en": [
+                "Which crop or produce is affected (e.g., Wheat, Cotton, Rice, or Vegetables)?",
+                "What visible symptoms do you see on the leaves, stems, or fruit?",
+                "How many days ago was the crop sown or harvested?",
             ],
             "questions_urdu": [
                 "آپ کی کون سی فصل متاثر ہوئی ہے (مثلاً گندم، کپاس، چاول یا سبزی)؟",
@@ -111,14 +128,14 @@ def run_5_stage_workflow(
 ) -> dict:
     client = Groq(api_key=api_key)
 
-    # STAGE 1: PLANNING & AMBIGUITY GATE
+    # STAGE 1: PLANNING & AMBIGUITY GATE (PURE URDU + PURE ENGLISH QUESTIONS)
     status_box.write("⏳ **Stage 1/5: Planning & Ambiguity Gate...**")
     p1 = f"""
     Analyze farmer/operator input: "{query_text}".
     Return JSON with keys:
     - "needs_clarification": boolean (true ONLY if crop/produce OR clear symptom/issue is missing or vague)
-    - "clarifying_questions_urdu": list of 2-3 simple questions in Urdu script if unclear
-    - "clarifying_questions_roman": list of same questions in Roman Urdu
+    - "clarifying_questions_urdu": list of 2-3 simple questions in pure Urdu script (اردو) if unclear
+    - "clarifying_questions_en": list of the same 2-3 simple questions in pure English if unclear
     - "identified_crop": string (detected crop or stage in English)
     - "search_query": string (English keywords for VectorStore retrieval)
     """
@@ -128,7 +145,7 @@ def run_5_stage_workflow(
     if s1.get("needs_clarification"):
         return {
             "status": "NEEDS_CLARIFICATION",
-            "questions_roman": s1.get("clarifying_questions_roman", []),
+            "questions_en": s1.get("clarifying_questions_en", []),
             "questions_urdu": s1.get("clarifying_questions_urdu", []),
         }
     status_box.write(f"✅ **Stage 1 Complete:** Planning (Topic: {s1.get('identified_crop')})")
@@ -153,7 +170,7 @@ def run_5_stage_workflow(
     progress_bar.progress(70)
     status_box.write(f"✅ **Stage 3 Complete:** Corrective RAG Grade = **{s3.get('retrieval_grade')}**")
 
-    # STAGE 4 & 5: SAFETY CHECK & BILINGUAL SYNTHESIS (WITH URDU & ENGLISH SLIP FIELDS)
+    # STAGE 4 & 5: SAFETY CHECK & BILINGUAL SYNTHESIS
     status_box.write("⏳ **Stage 4 & 5/5: Safety Check, Khad-Shop Slip & Bilingual Synthesis...**")
     p4 = f"""
     Act strictly as a Grounded Punjab Agriculture Extension & Post-Harvest Advisor for {district}.
@@ -167,7 +184,7 @@ def run_5_stage_workflow(
     Return JSON with exact keys:
     - "severity_level": "HIGH_RISK", "MODERATE", or "ROUTINE"
     - "chemical_needed": boolean
-    - "extension_officer_brief_en": string (English agronomy summary + 72h weather adjustment)
+    - "extension_officer_brief_en": string (clear step-by-step English action plan + 72h weather adjustment)
     - "farmer_advice_urdu": string (clear, respectful step-by-step instructions in Urdu script اردو including Helpline 0800-17000)
     - "farmer_advice_roman_urdu": string (exact 1-to-1 Roman Urdu version)
     - "generic_salt_en": string (exact generic salt in English, or "None Required (Do Not Buy Chemicals)")
