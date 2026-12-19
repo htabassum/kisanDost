@@ -65,7 +65,7 @@ def groq_json_call(client: Groq, prompt: str, model_name: str) -> dict:
 def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) -> dict:
     q_low = query_text.lower()
     if len(q_low.split()) < 3 and not any(
-        w in q_low for w in ["wheat", "gandum", "cotton", "kapas", "rice", "chawal", "rust", "peela", "maror", "sundi", "heat", "mango"]
+        w in q_low for w in ["wheat", "gandum", "گندم", "cotton", "kapas", "کپاس", "rice", "chawal", "چاول", "rust", "peela", "maror", "sundi", "heat", "mango", "آم"]
     ):
         return {
             "status": "NEEDS_CLARIFICATION",
@@ -82,16 +82,20 @@ def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) ->
         }
 
     matched = vectorstore_tool(query_text, uploaded_pdfs=uploaded_pdfs, k=1)
+    is_non_chem = "none required" in matched.lower()
     return {
         "status": "COMPLETE",
-        "severity_level": "MODERATE (OFFLINE CACHE)",
+        "severity_level": "MODERATE",
         "retrieval_grade": "CORRECT",
         "correction_note": "Served directly from verified offline Punjab Agriculture rulebook.",
+        "chemical_needed": not is_non_chem,
         "extension_officer_brief_en": f"**[OFFLINE MODE]** Query: *{query_text}*\n\n**Weather:** {weather_info['summary']}\n\n{matched}",
         "farmer_advice_urdu": "انٹرنیٹ دستیاب نہیں ہے۔ محفوظ شدہ سرکاری محکمہ زراعت کی ہدایات کے مطابق پہلے غیر کیمیائی طریقے اپنائیں، مہنگے برانڈز کے بجائے صرف مستند زرعی سالٹ خریدیں، یا مفت ہیلپ لائن 17000-0800 پر رابطہ کریں۔",
         "farmer_advice_roman_urdu": "Internet dastiyab nahi hai. Mehfooz shuda sarkari hidayat par amal karein, mehnge brands ke bajaye sirf mustanad generic salt khareedein, ya Punjab Agri Helpline 0800-17000 par rabta karein.",
-        "generic_salt": "See verified rulebook above (verify with Helpline 0800-17000)",
-        "dosage_note": "Never spray during high wind (>25 km/h) or before rain.",
+        "generic_salt_en": "None Required (Non-chemical cultural/cooling control)" if is_non_chem else "See verified rulebook above (Verify with Helpline 0800-17000)",
+        "generic_salt_ur": "کوئی اسپرے یا دوائی درکار نہیں" if is_non_chem else "مستند زرعی سالٹ (خریداری سے پہلے ہیلپ لائن 17000-0800 سے تصدیق کریں)",
+        "dosage_note_en": "Never spray during high wind (>25 km/h) or before rain.",
+        "dosage_note_ur": "تیز ہوا یا بارش سے پہلے ہرگز اسپرے نہ کریں اور صبح سویرے کام کریں۔",
         "raw_docs": matched,
     }
 
@@ -115,7 +119,7 @@ def run_5_stage_workflow(
     - "needs_clarification": boolean (true ONLY if crop/produce OR clear symptom/issue is missing or vague)
     - "clarifying_questions_urdu": list of 2-3 simple questions in Urdu script if unclear
     - "clarifying_questions_roman": list of same questions in Roman Urdu
-    - "identified_crop": string (detected crop or stage like Irrigation/Post-Harvest in English)
+    - "identified_crop": string (detected crop or stage in English)
     - "search_query": string (English keywords for VectorStore retrieval)
     """
     s1 = groq_json_call(client, p1, model_name=model_name)
@@ -129,7 +133,7 @@ def run_5_stage_workflow(
         }
     status_box.write(f"✅ **Stage 1 Complete:** Planning (Topic: {s1.get('identified_crop')})")
 
-    # STAGE 2: AGENTIC TOOL EXECUTION (VECTORSTORE + WEATHER FUNCTION)
+    # STAGE 2: AGENTIC TOOL EXECUTION
     status_box.write("⏳ **Stage 2/5: Agentic Tool Execution (Govt VectorStore + Live Weather Tool)...**")
     raw_docs = vectorstore_tool(s1.get("search_query", query_text), uploaded_pdfs=govt_pdfs, k=2)
     progress_bar.progress(45)
@@ -149,23 +153,27 @@ def run_5_stage_workflow(
     progress_bar.progress(70)
     status_box.write(f"✅ **Stage 3 Complete:** Corrective RAG Grade = **{s3.get('retrieval_grade')}**")
 
-    # STAGE 4 & 5: ANTI-OVERCHARGING SAFETY CHECK & BILINGUAL REFINEMENT
+    # STAGE 4 & 5: SAFETY CHECK & BILINGUAL SYNTHESIS (WITH URDU & ENGLISH SLIP FIELDS)
     status_box.write("⏳ **Stage 4 & 5/5: Safety Check, Khad-Shop Slip & Bilingual Synthesis...**")
     p4 = f"""
     Act strictly as a Grounded Punjab Agriculture Extension & Post-Harvest Advisor for {district}.
     MANDATORY RULES:
-    1. NEVER guess outside the provided REFINED KNOWLEDGE. If retrieval_grade is "INCORRECT", state clearly that this crop/topic is not yet in the verified Punjab government database and advise calling Punjab Agri Helpline 0800-17000 or visiting the local Agriculture Field Assistant.
-    2. Prioritize zero-cost/low-cost cultural or post-harvest actions FIRST (e.g., stopping excess urea, draining water, early morning harvest, sticky traps, Zero-Energy Evaporative Cool Chambers).
-    3. NEVER recommend expensive pesticide brand names—extract ONLY the generic chemical salt name from REFINED KNOWLEDGE so Khad-shop dealers cannot overcharge farmers.
-    4. Integrate the 72h District Weather Alert (irrigation, spray, or harvesting timing).
+    1. NEVER guess outside REFINED KNOWLEDGE. If retrieval_grade is "INCORRECT", state that this crop/topic is not yet in the verified Punjab database, set "chemical_needed": false, and advise calling Punjab Agri Helpline 0800-17000.
+    2. Prioritize zero-cost/low-cost cultural or post-harvest actions FIRST.
+    3. Set "chemical_needed": false whenever the issue is non-chemical (e.g. post-harvest cooling, urea/irrigation timing, bacterial blight, loose smut, or INCORRECT grade).
+    4. NEVER recommend commercial pesticide brand names—extract ONLY the generic active ingredient from REFINED KNOWLEDGE.
+    5. Integrate the 72h District Weather Alert into both Urdu and English spray/harvesting rules.
 
-    Return JSON with keys:
+    Return JSON with exact keys:
     - "severity_level": "HIGH_RISK", "MODERATE", or "ROUTINE"
-    - "extension_officer_brief_en": string (English summary combining verified rule + 72h weather adjustment)
-    - "farmer_advice_urdu": string (clear, respectful steps in Urdu script اردو including Helpline 0800-17000)
+    - "chemical_needed": boolean
+    - "extension_officer_brief_en": string (English agronomy summary + 72h weather adjustment)
+    - "farmer_advice_urdu": string (clear, respectful step-by-step instructions in Urdu script اردو including Helpline 0800-17000)
     - "farmer_advice_roman_urdu": string (exact 1-to-1 Roman Urdu version)
-    - "generic_salt": string (exact generic active ingredient from REFINED KNOWLEDGE, or "None / Consult Helpline 0800-17000")
-    - "dosage_note": string (short weather & safety rule for the Khad-Shop slip)
+    - "generic_salt_en": string (exact generic salt in English, or "None Required (Do Not Buy Chemicals)")
+    - "generic_salt_ur": string (exact generic salt written clearly in Urdu script, or "کوئی اسپرے یا دوائی درکار نہیں")
+    - "dosage_note_en": string (short weather & safety rule in English for the buying slip)
+    - "dosage_note_ur": string (short weather & safety rule in Urdu script for the buying slip)
 
     RETRIEVAL GRADE: {s3.get('retrieval_grade')} ({s3.get('correction_note')})
     REFINED KNOWLEDGE: {s3.get('refined_knowledge')}
@@ -182,10 +190,13 @@ def run_5_stage_workflow(
         "severity_level": s5.get("severity_level", "MODERATE"),
         "retrieval_grade": s3.get("retrieval_grade", "CORRECT"),
         "correction_note": s3.get("correction_note", ""),
+        "chemical_needed": s5.get("chemical_needed", True),
         "extension_officer_brief_en": s5.get("extension_officer_brief_en", ""),
         "farmer_advice_urdu": s5.get("farmer_advice_urdu", ""),
         "farmer_advice_roman_urdu": s5.get("farmer_advice_roman_urdu", ""),
-        "generic_salt": s5.get("generic_salt", "Consult Helpline 0800-17000"),
-        "dosage_note": s5.get("dosage_note", "Follow Punjab Agriculture Extension guidelines."),
+        "generic_salt_en": s5.get("generic_salt_en", "None Required"),
+        "generic_salt_ur": s5.get("generic_salt_ur", "کوئی دوائی درکار نہیں"),
+        "dosage_note_en": s5.get("dosage_note_en", "Follow Punjab Agriculture Extension guidelines."),
+        "dosage_note_ur": s5.get("dosage_note_ur", "محکمہ زراعت پنجاب کی ہدایات کے مطابق عمل کریں۔"),
         "raw_docs": raw_docs,
     }
