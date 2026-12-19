@@ -1,62 +1,75 @@
-import json
-import urllib.request
+import requests
 from pypdf import PdfReader
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 PUNJAB_DISTRICTS = {
-    "Multan (Cotton Belt)": {
+    "multan": {
+        "en": "Multan (Cotton Belt)",
+        "ur": "ملتان (کپاس اور آم زون)",
         "coords": (30.1575, 71.5249),
-        "zone_ur": "ملتان (کاٹن و آم بیلٹ): خشک سردی میں گندم کی پہلی آبپاشی بروقت کریں اور آم کے باغات میں صفائی رکھیں۔",
-        "zone_en": "Multan (Cotton & Mango Zone): Ensure timely wheat irrigation and prune dead mango branches before spring.",
+        "zone_en": "Multan Zone: Monitor cotton whitefly & mango orchards; irrigate early morning.",
+        "zone_ur": "ملتان زون: کپاس پر سفید مکھی اور آم کے باغات کا صبح سویرے معائنہ کریں۔",
+        "fallback": ("24.0°C", "0 mm", "10 km/h"),
     },
-    "Faisalabad (Central Mixed)": {
+    "faisalabad": {
+        "en": "Faisalabad (Central Mixed)",
+        "ur": "فیصل آباد (وسطی نہری زون)",
         "coords": (31.4504, 73.1350),
-        "zone_ur": "فیصل آباد (وسطی نہری زون): صبح سویرے شبنم اور دھند میں گندم کے پتوں پر پیلی کنگی کا معائنہ کریں۔",
-        "zone_en": "Faisalabad (Central Irrigated Zone): Inspect wheat leaves early morning during dew/fog for Yellow Rust stripes.",
+        "zone_en": "Faisalabad Zone: Inspect wheat leaves early morning during dew/fog for Yellow Rust.",
+        "zone_ur": "فیصل آباد زون: صبح سویرے شبنم اور دھند میں گندم کے پتوں پر پیلی کنگی کا معائنہ کریں۔",
+        "fallback": ("21.0°C", "0 mm", "9 km/h"),
     },
-    "Gujranwala / Sialkot (Rice-Wheat)": {
+    "gujranwala": {
+        "en": "Gujranwala / Sialkot (Rice-Wheat)",
+        "ur": "گوجرانوالہ / سیالکوٹ (چاول اور گندم زون)",
         "coords": (32.1877, 74.1945),
-        "zone_ur": "گوجرانوالہ / سیالکوٹ (دھان و گندم زون): دھان کی باقیات نہ جلائیں اور گندم میں یوریا کھاد متوازن رکھیں۔",
-        "zone_en": "Gujranwala / Sialkot (Rice-Wheat Zone): Avoid burning rice stubble and balance urea on late-sown wheat.",
+        "zone_en": "Gujranwala Zone: Avoid burning rice stubble; ensure proper drainage before wheat sowing.",
+        "zone_ur": "گوجرانوالہ زون: دھان کی باقیات کو آگ نہ لگائیں اور گندم سے پہلے نکاسی آب یقینی بنائیں۔",
+        "fallback": ("19.5°C", "1.2 mm", "8 km/h"),
     },
-    "Bahawalpur (Southern Irrigated)": {
+    "bahawalpur": {
+        "en": "Bahawalpur (Southern Irrigated)",
+        "ur": "بہاولپور (جنوبی نہری زون)",
         "coords": (29.3956, 71.6836),
-        "zone_ur": "بہاولپور (جنوبی نہری زون): نہری پانی کی بندش سے پہلے سبزیوں اور گندم کو ہلکا پانی لگا لیں۔",
-        "zone_en": "Bahawalpur (Southern Irrigated Zone): Apply light irrigation to wheat and winter vegetables ahead of canal closure.",
+        "zone_en": "Bahawalpur Zone: Conserve soil moisture and plan irrigation around canal closures.",
+        "zone_ur": "بہاولپور زون: نہری بندش کے دنوں میں زمین کی نمی محفوظ رکھیں اور ہلکی آبپاشی کریں۔",
+        "fallback": ("25.5°C", "0 mm", "12 km/h"),
     },
-    "Rawalpindi / Chakwal (Barani Rain-fed)": {
+    "rawalpindi": {
+        "en": "Rawalpindi / Chakwal (Barani Rain-fed)",
+        "ur": "راولپنڈی / چکوال (بارانی زون)",
         "coords": (33.5651, 73.0169),
-        "zone_ur": "راولپنڈی / چکوال (بارانی زون): زمین کی نمی محفوظ رکھنے کے لیے گوڈی کریں اور بارش سے پہلے اسپرے نہ کریں۔",
-        "zone_en": "Rawalpindi / Chakwal (Barani Rain-Fed Zone): Conserve soil moisture with shallow hoeing; time sprays around rain.",
+        "zone_en": "Rawalpindi Barani Zone: Time urea application strictly with expected rainfall.",
+        "zone_ur": "راولپنڈی بارانی زون: یوریا کھاد کا استعمال بارش کی پیشگوئی کے مطابق کریں۔",
+        "fallback": ("17.5°C", "4.0 mm", "9 km/h"),
     },
 }
 
-def weather_function_tool(district_name: str, offline: bool = False) -> dict:
-    info = PUNJAB_DISTRICTS[district_name]
-    lat, lon = info["coords"]
+def weather_function_tool(district_key: str, offline: bool = False) -> dict:
+    info = PUNJAB_DISTRICTS[district_key]
+    fb_temp, fb_rain, fb_wind = info["fallback"]
 
     if offline:
         return {
             "status": "OFFLINE",
-            "max_temp": "22°C*",
-            "total_rain": "0 mm*",
-            "max_wind": "11 km/h*",
-            "summary": f"Offline Mode — Cached PMD Seasonal Calendar ({district_name})",
-            "alerts_en": [f"📡 Offline Mode: {info['zone_en']}"],
-            "alerts_ur": [f"📡 آف لائن موڈ: {info['zone_ur']}"],
+            "max_temp": fb_temp,
+            "total_rain": fb_rain,
+            "max_wind": fb_wind,
+            "summary": f"Offline Mode — {info['en']}",
+            "alerts_en": [f"Offline Seasonal Advisory: {info['zone_en']}"],
+            "alerts_ur": [f"موسمی ہدایت (آف لائن): {info['zone_ur']}"],
         }
 
-    host = "api.open-meteo.com"
-    path = "/v1/forecast"
+    lat, lon = info["coords"]
     url = (
-        f"https://{host}{path}?latitude={lat}&longitude={lon}"
+        f"https://open-meteo.com{lat}&longitude={lon}"
         "&daily=temperature_2m_max,precipitation_sum,windspeed_10m_max&timezone=Asia%2FKarachi&forecast_days=3"
     )
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "KisanDost-AgriApp/1.0"})
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            data = json.loads(resp.read().decode())
+        resp = requests.get(url, headers={"User-Agent": "KisanDostApp/1.0"}, timeout=8)
+        resp.raise_for_status()
+        data = resp.json()
         max_temp = round(max(data["daily"]["temperature_2m_max"]), 1)
         total_rain = round(sum(data["daily"]["precipitation_sum"]), 1)
         max_wind = round(max(data["daily"]["windspeed_10m_max"]), 1)
@@ -65,15 +78,15 @@ def weather_function_tool(district_name: str, offline: bool = False) -> dict:
         alerts_ur = [info["zone_ur"]]
 
         if total_rain > 10:
-            alerts_en.insert(0, "Heavy rain expected in next 72h — pause harvesting/spraying & cover grain.")
-            alerts_ur.insert(0, "آئندہ 72 گھنٹوں میں تیز بارش کا امکان ہے — کٹائی اور اسپرے روک دیں اور اناج ڈھانپ دیں۔")
+            alerts_en.insert(0, "Heavy rain in next 72h — pause harvesting/spraying & cover grain.")
+            alerts_ur.insert(0, "آئندہ 72 گھنٹوں میں تیز بارش کا امکان ہے — کٹائی اور اسپرے روک دیں۔")
         elif total_rain > 1:
-            alerts_en.insert(0, "Light rain expected — avoid foliar spray or urea before rain; cover harvested produce.")
+            alerts_en.insert(0, "Light rain expected — avoid foliar spray or urea before rain.")
             alerts_ur.insert(0, "ہلکی بارش کا امکان ہے — بارش سے پہلے اسپرے یا یوریا کھاد نہ ڈالیں۔")
 
         if max_temp >= 38:
-            alerts_en.insert(0, "High heat stress (>38°C) — avoid midday spraying; irrigate early morning or evening only.")
-            alerts_ur.insert(0, "شدید گرمی: دوپہر 12 سے 4 بجے شدید دھوپ میں اسپرے نہ کریں، صبح سویرے آبپاشی کریں۔")
+            alerts_en.insert(0, "High heat stress (>38°C) — avoid midday spraying; irrigate early morning.")
+            alerts_ur.insert(0, "شدید گرمی: دوپہر میں اسپرے نہ کریں اور صبح سویرے آبپاشی کریں۔")
 
         if max_wind >= 25:
             alerts_en.insert(0, "High wind (>25 km/h) — avoid pesticide spraying due to wind drift.")
@@ -84,19 +97,19 @@ def weather_function_tool(district_name: str, offline: bool = False) -> dict:
             "max_temp": f"{max_temp}°C",
             "total_rain": f"{total_rain} mm",
             "max_wind": f"{max_wind} km/h",
-            "summary": f"72h Max Temp: {max_temp}°C | Expected Rain: {total_rain} mm | Max Wind: {max_wind} km/h",
+            "summary": f"{info['en']} | 72h Max Temp: {max_temp}°C | Rain: {total_rain} mm | Wind: {max_wind} km/h",
             "alerts_en": alerts_en,
             "alerts_ur": alerts_ur,
         }
     except Exception:
         return {
-            "status": "OFFLINE",
-            "max_temp": "22°C*",
-            "total_rain": "0 mm*",
-            "max_wind": "11 km/h*",
-            "summary": f"Offline Fallback — Cached PMD Advisory ({district_name})",
-            "alerts_en": [f"📡 Cached Advisory: {info['zone_en']}"],
-            "alerts_ur": [f"📡 محفوظ شدہ ہدایت: {info['zone_ur']}"],
+            "status": "FALLBACK",
+            "max_temp": fb_temp,
+            "total_rain": fb_rain,
+            "max_wind": fb_wind,
+            "summary": f"Seasonal Advisory — {info['en']}",
+            "alerts_en": [info["zone_en"]],
+            "alerts_ur": [info["zone_ur"]],
         }
 
 def extract_pdf_chunks(uploaded_pdfs) -> list[str]:
