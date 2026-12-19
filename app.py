@@ -59,7 +59,6 @@ UI = {
         "crop_col_head": "فصل منتخب کریں",
         "step2_num": "٢",
         "issue_col_head": "اس فصل کا مسئلہ منتخب کریں",
-        "pick_crop_first": "👈 پہلے دائیں طرف سے اپنی فصل منتخب کریں تاکہ اس کے مسائل ظاہر ہوں",
         "input_sec": "یا اپنا مسئلہ خود بتائیں (نیا سوال لکھیں، بولیں یا تصویر لگائیں)",
         "btn_text": "⌨️ نیا سوال لکھیں",
         "btn_voice": "🎙️ اردو / پنجابی آواز",
@@ -90,7 +89,6 @@ UI = {
         "crop_col_head": "Select Crop",
         "step2_num": "2",
         "issue_col_head": "Select Issue for This Crop",
-        "pick_crop_first": "👈 Click a crop on the left first to view its 4 common issues",
         "input_sec": "Or Describe Your Own Problem (Write, Speak, or Upload Photo)",
         "btn_text": "⌨️ Write New Question",
         "btn_voice": "🎙️ Speak Voice Note",
@@ -166,7 +164,7 @@ CROP_CATALOG = {
     },
 }
 
-# 3. SESSION STATE (NO DEFAULT CROP OR INPUT MODE SELECTED ON INITIAL LOAD)
+# 3. SESSION STATE
 for key, val in {
     "ui_lang": "Urdu",
     "district_key": "multan",
@@ -308,16 +306,6 @@ st.markdown(
         margin-bottom: 8px;
         box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15);
     }}
-    .placeholder-card {{
-        background-color: #ffffff;
-        border: 1.5px dashed #94a3b8;
-        color: #475569;
-        border-radius: 14px;
-        padding: 28px 18px;
-        text-align: center;
-        font-size: 1.05rem;
-        font-weight: 600;
-    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -365,7 +353,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP & 4 ISSUES (NO DEFAULT CROP SELECTED ON LOAD)
+# 8. CROP & ISSUES SECTION (STEP 2 STAYS COMPLETELY HIDDEN UNTIL A CROP IS SELECTED)
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
 
@@ -396,18 +384,7 @@ with crops_col:
             st.rerun()
 
 with issues_col:
-    if st.session_state.crop_idx is None:
-        st.markdown(
-            f"""
-            <div dir="{'rtl' if is_ur else 'ltr'}" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-                <span style="background:#b45309; color:#ffffff; font-weight:800; padding:3px 12px; border-radius:8px; font-size:1.05rem;">{T['step2_num']}</span>
-                <span style="font-size:1.25rem; font-weight:800; color:#78350f;">{T['issue_col_head']}</span>
-            </div>
-            <div class="placeholder-card">{T['pick_crop_first']}</div>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
+    if st.session_state.crop_idx is not None:
         active_crop_name = crop_names[st.session_state.crop_idx]
         st.markdown(
             f"""
@@ -537,7 +514,6 @@ edited_query = st.text_area(
     label_visibility="collapsed",
 )
 
-# 1-Click Roman Urdu -> Urdu Script Converter Button (Shown in Urdu Mode)
 if is_ur:
     if st.button(T["convert_ur_btn"], type="secondary"):
         if not edited_query.strip():
@@ -599,7 +575,6 @@ if st.button(T["run_btn"], type="primary", use_container_width=True):
     else:
         try:
             query_to_run = edited_query.strip()
-            # Auto-convert Roman Urdu to Urdu script in Urdu mode if user typed English letters
             if is_ur and not force_offline and groq_api_key and re.search(r"[a-zA-Z]{3,}", query_to_run):
                 query_to_run = transliterate_to_urdu(groq_api_key, query_to_run, model_name=selected_model)
             trigger_pipeline(query_to_run)
