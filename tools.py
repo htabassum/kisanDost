@@ -24,12 +24,14 @@ def weather_function_tool(district_name: str, offline: bool = False) -> dict:
             "alerts_ur": ["📡 انٹرنیٹ بند ہے: محفوظ شدہ موسمی کیلنڈر کے مطابق صبح سویرے آبپاشی یا کٹائی کریں۔"],
         }
 
-    lat, lon = PUNJAB_DISTRICTS[district_name]
-    base_url = "https://open-meteo.com"
+      lat, lon = PUNJAB_DISTRICTS[district_name]
+    host = "open-meteo.com"
+    path = "/v1/forecast"
     url = (
-        f"{base_url}?latitude={lat}&longitude={lon}"
+        f"https://{host}{path}?latitude={lat}&longitude={lon}"
         "&daily=temperature_2m_max,precipitation_sum,windspeed_10m_max&timezone=Asia%2FKarachi&forecast_days=3"
     )
+ 
     try:
         with urllib.request.urlopen(url, timeout=4) as resp:
             data = json.loads(resp.read().decode())
