@@ -1,53 +1,73 @@
-/* Main Dark Emerald Theme */
+/* Warm Light Beige Background (High Daytime & Outdoor Visibility) */
 .stApp {
-    background: linear-gradient(135deg, #061814 0%, #0b2922 50%, #08161f 100%);
-    color: #f8fafc;
+    background-color: #f6f3eb !important;
+    color: #1b2e23 !important;
 }
 
-/* Keep Main Content Labels White, Keep Sidebar Labels Dark & Readable */
+/* Force Dark Readable Text Everywhere (Main Screen & Sidebar) */
 [data-testid="stAppViewContainer"] label,
 [data-testid="stAppViewContainer"] .stMarkdown p,
-[data-testid="stAppViewContainer"] .stMarkdown li {
-    color: #f1f5f9 !important;
+[data-testid="stAppViewContainer"] .stMarkdown li,
+[data-testid="stAppViewContainer"] h1,
+[data-testid="stAppViewContainer"] h2,
+[data-testid="stAppViewContainer"] h3,
+[data-testid="stAppViewContainer"] .stCaption {
+    color: #1b2e23 !important;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #ece6d8 !important;
+    border-right: 1px solid #d5ccb8 !important;
 }
 [data-testid="stSidebar"] label,
 [data-testid="stSidebar"] .stMarkdown p,
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3 {
-    color: #0f172a !important;
+    color: #1b2e23 !important;
 }
 
-/* Hero Banner */
+/* Text Areas & Inputs */
+textarea, input {
+    background-color: #ffffff !important;
+    color: #1b2e23 !important;
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 10px !important;
+}
+
+/* Hero Banner (Crisp White Card with Emerald Border) */
 .hero-box {
-    background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.12));
-    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: #ffffff;
+    border: 2px solid #047857;
     border-radius: 16px;
     padding: 18px 22px;
     margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .hero-title {
     font-size: 1.75rem;
     font-weight: 800;
-    color: #34d399;
+    color: #065f46;
     margin: 0;
 }
 .hero-gold {
-    color: #fbbf24;
+    color: #b45309;
 }
 .hero-sub {
-    color: #e2e8f0;
-    font-size: 0.95rem;
+    color: #334155;
+    font-size: 0.96rem;
     margin-top: 4px;
+    font-weight: 500;
 }
 
-/* 3-Block Weather Card */
+/* 3-Block Weather Card (Light Warm Surface + Dark Bold Numbers) */
 .weather-wrapper {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
     border-radius: 16px;
     padding: 16px;
     margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 .weather-grid {
     display: grid;
@@ -57,68 +77,71 @@
     margin-bottom: 12px;
 }
 .weather-tile {
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
     border-radius: 12px;
     padding: 12px 8px;
 }
 .weather-label {
-    color: #cbd5e1;
-    font-size: 0.88rem;
+    color: #065f46;
+    font-size: 0.9rem;
+    font-weight: 700;
     margin-bottom: 4px;
 }
 .weather-val {
-    color: #ffffff;
-    font-size: 1.25rem;
+    color: #0f172a;
+    font-size: 1.3rem;
     font-weight: 800;
 }
 .weather-advisory-ur {
-    background: rgba(245, 158, 11, 0.16);
-    border-right: 4px solid #fbbf24;
+    background: #fef3c7;
+    border-right: 5px solid #d97706;
     border-radius: 8px;
     padding: 10px 14px;
-    color: #fde68a;
+    color: #78350f;
     direction: rtl;
     text-align: right;
-    font-size: 1.02rem;
-    font-weight: 600;
+    font-size: 1.05rem;
+    font-weight: 700;
     line-height: 1.7;
 }
 .weather-advisory-en {
-    background: rgba(245, 158, 11, 0.16);
-    border-left: 4px solid #fbbf24;
+    background: #fef3c7;
+    border-left: 5px solid #d97706;
     border-radius: 8px;
     padding: 10px 14px;
-    color: #fde68a;
-    font-size: 0.95rem;
-    font-weight: 600;
+    color: #78350f;
+    font-size: 0.96rem;
+    font-weight: 700;
 }
 
-/* Result & Urdu Cards */
+/* Result & Urdu Output Cards */
 .result-card {
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
     border-radius: 14px;
     padding: 18px;
     margin-bottom: 14px;
-    color: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 .urdu-panel {
-    background: rgba(6, 78, 59, 0.55);
-    border: 1px solid #34d399;
+    background: #ecfdf5;
+    border: 2px solid #059669;
     border-radius: 14px;
     padding: 18px;
     direction: rtl;
     text-align: right;
-    font-size: 1.18rem;
+    font-size: 1.2rem;
     line-height: 2.0;
-    color: #ffffff;
+    color: #064e3b;
+    font-weight: 600;
     margin-bottom: 14px;
 }
 .khad-slip {
-    background: #fefce8;
+    background: #fffbeb;
     color: #1e293b;
-    border: 2px dashed #d97706;
+    border: 2px dashed #b45309;
     border-radius: 12px;
     padding: 16px;
     margin-top: 12px;
@@ -132,11 +155,11 @@
     margin: 4px 0;
 }
 
-/* CRAG Badges */
+/* CRAG Verification Pills */
 .pill-correct {
     display: inline-block;
-    background: #10b981;
-    color: #052e16;
+    background: #059669;
+    color: #ffffff;
     font-weight: 800;
     padding: 4px 12px;
     border-radius: 999px;
@@ -144,8 +167,8 @@
 }
 .pill-ambiguous {
     display: inline-block;
-    background: #f59e0b;
-    color: #1e293b;
+    background: #d97706;
+    color: #ffffff;
     font-weight: 800;
     padding: 4px 12px;
     border-radius: 999px;
@@ -153,7 +176,7 @@
 }
 .pill-incorrect {
     display: inline-block;
-    background: #ef4444;
+    background: #dc2626;
     color: #ffffff;
     font-weight: 800;
     padding: 4px 12px;
@@ -161,18 +184,28 @@
     font-size: 0.85rem;
 }
 
-/* Pill Buttons */
+/* High-Contrast Buttons (Active = Deep Forest Green, Inactive = Crisp White with Green Border) */
 button[kind="primary"] {
-    background: linear-gradient(90deg, #059669, #10b981) !important;
+    background: #047857 !important;
     color: #ffffff !important;
-    border: none !important;
+    border: 2px solid #047857 !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 5px rgba(4, 120, 87, 0.25) !important;
+}
+button[kind="primary"] p {
+    color: #ffffff !important;
+}
+button[kind="secondary"] {
+    background: #ffffff !important;
+    color: #065f46 !important;
+    border: 1.5px solid #059669 !important;
     border-radius: 999px !important;
     font-weight: 700 !important;
 }
-button[kind="secondary"] {
-    background: rgba(30, 41, 59, 0.92) !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(148, 163, 184, 0.35) !important;
-    border-radius: 999px !important;
-    font-weight: 600 !important;
+button[kind="secondary"] p {
+    color: #065f46 !important;
+}
+button[kind="secondary"]:hover {
+    background: #ecfdf5 !important;
 }
