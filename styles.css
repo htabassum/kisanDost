@@ -1,10 +1,9 @@
-/* Warm Light Beige Background (High Daytime & Outdoor Visibility) */
+/* Warm Light Beige Background */
 .stApp {
-    background-color: #f6f3eb !important;
+    background-color: #f5f1e6 !important;
     color: #1b2e23 !important;
 }
 
-/* Force Dark Readable Text Everywhere (Main Screen & Sidebar) */
 [data-testid="stAppViewContainer"] label,
 [data-testid="stAppViewContainer"] .stMarkdown p,
 [data-testid="stAppViewContainer"] .stMarkdown li,
@@ -16,7 +15,7 @@
 }
 
 [data-testid="stSidebar"] {
-    background-color: #ece6d8 !important;
+    background-color: #ebe4d3 !important;
     border-right: 1px solid #d5ccb8 !important;
 }
 [data-testid="stSidebar"] label,
@@ -27,25 +26,24 @@
     color: #1b2e23 !important;
 }
 
-/* Text Areas & Inputs */
 textarea, input {
     background-color: #ffffff !important;
     color: #1b2e23 !important;
     border: 1.5px solid #94a3b8 !important;
-    border-radius: 10px !important;
+    border-radius: 12px !important;
 }
 
-/* Hero Banner (Crisp White Card with Emerald Border) */
+/* Hero Banner */
 .hero-box {
-    background: #ffffff;
+    background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
     border: 2px solid #047857;
-    border-radius: 16px;
-    padding: 18px 22px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.08);
 }
 .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.8rem;
     font-weight: 800;
     color: #065f46;
     margin: 0;
@@ -55,143 +53,191 @@ textarea, input {
 }
 .hero-sub {
     color: #334155;
-    font-size: 0.96rem;
-    margin-top: 4px;
+    font-size: 0.98rem;
+    margin-top: 6px;
     font-weight: 500;
 }
 
-/* 3-Block Weather Card (Light Warm Surface + Dark Bold Numbers) */
+/* 3-Block Weather Card */
 .weather-wrapper {
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 18px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 .weather-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 12px;
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 .weather-tile {
-    background: #f0fdf4;
-    border: 1.5px solid #86efac;
-    border-radius: 12px;
-    padding: 12px 8px;
+    background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    border: 1.5px solid #6ee7b7;
+    border-radius: 14px;
+    padding: 14px 10px;
 }
 .weather-label {
     color: #065f46;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 700;
     margin-bottom: 4px;
 }
 .weather-val {
     color: #0f172a;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     font-weight: 800;
 }
 .weather-advisory-ur {
     background: #fef3c7;
     border-right: 5px solid #d97706;
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 10px;
+    padding: 12px 16px;
     color: #78350f;
     direction: rtl;
     text-align: right;
     font-size: 1.05rem;
     font-weight: 700;
-    line-height: 1.7;
+    line-height: 1.75;
 }
 .weather-advisory-en {
     background: #fef3c7;
     border-left: 5px solid #d97706;
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 10px;
+    padding: 12px 16px;
     color: #78350f;
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     font-weight: 700;
 }
 
-/* Result & Urdu Output Cards */
-.result-card {
+/* Vibrant Output Cards (Urdu Action Plan, Roman Urdu & Buying Slip) */
+.pro-card {
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 14px;
-    color: #1e293b;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
 }
-.urdu-panel {
-    background: #ecfdf5;
-    border: 2px solid #059669;
-    border-radius: 14px;
-    padding: 18px;
+.pro-card-header-green {
+    background: linear-gradient(90deg, #047857 0%, #059669 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 1.12rem;
+    font-weight: 800;
+}
+.pro-card-header-amber {
+    background: linear-gradient(90deg, #b45309 0%, #d97706 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 1.12rem;
+    font-weight: 800;
+}
+.pro-card-body-ur {
+    padding: 18px 20px;
     direction: rtl;
     text-align: right;
-    font-size: 1.2rem;
-    line-height: 2.0;
+    font-size: 1.18rem;
+    line-height: 2.05;
     color: #064e3b;
-    font-weight: 600;
-    margin-bottom: 14px;
+    background: #f8fafc;
 }
-.khad-slip {
-    background: #fffbeb;
+.pro-card-body-en {
+    padding: 18px 20px;
+    direction: ltr;
+    text-align: left;
+    font-size: 1.03rem;
+    line-height: 1.8;
     color: #1e293b;
-    border: 2px dashed #b45309;
-    border-radius: 12px;
-    padding: 16px;
-    margin-top: 12px;
-}
-.khad-slip h4 {
-    color: #92400e;
-    margin: 0 0 8px 0;
-}
-.khad-slip p {
-    color: #1e293b !important;
-    margin: 4px 0;
+    background: #ffffff;
 }
 
-/* CRAG Verification Pills */
+/* Khad-Shop Official Receipt / Voucher Card */
+.receipt-card {
+    background: #fffbeb;
+    border: 2px dashed #d97706;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 6px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 16px rgba(180, 83, 9, 0.08);
+}
+.receipt-row {
+    padding: 10px 18px;
+    border-bottom: 1px solid #fde68a;
+    color: #1e293b !important;
+    font-size: 1.02rem;
+    line-height: 1.65;
+}
+.receipt-row:last-child {
+    border-bottom: none;
+    background: #fef3c7;
+    font-weight: 700;
+}
+
+/* Safe No-Chemical Voucher Card */
+.safe-voucher {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 6px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.08);
+}
+.safe-row {
+    padding: 10px 18px;
+    border-bottom: 1px solid #a7f3d0;
+    color: #064e3b !important;
+    font-size: 1.02rem;
+    line-height: 1.65;
+}
+.safe-row:last-child {
+    border-bottom: none;
+    background: #d1fae5;
+    font-weight: 700;
+}
+
+/* Urgency & CRAG Pills */
 .pill-correct {
     display: inline-block;
     background: #059669;
     color: #ffffff;
     font-weight: 800;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
 }
 .pill-ambiguous {
     display: inline-block;
     background: #d97706;
     color: #ffffff;
     font-weight: 800;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
 }
 .pill-incorrect {
     display: inline-block;
     background: #dc2626;
     color: #ffffff;
     font-weight: 800;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
 }
 
-/* High-Contrast Buttons (Active = Deep Forest Green, Inactive = Crisp White with Green Border) */
+/* Primary & Secondary Pill Buttons */
 button[kind="primary"] {
-    background: #047857 !important;
+    background: linear-gradient(90deg, #047857, #059669) !important;
     color: #ffffff !important;
     border: 2px solid #047857 !important;
     border-radius: 999px !important;
     font-weight: 700 !important;
-    box-shadow: 0 2px 5px rgba(4, 120, 87, 0.25) !important;
+    box-shadow: 0 3px 8px rgba(4, 120, 87, 0.22) !important;
 }
 button[kind="primary"] p {
     color: #ffffff !important;
