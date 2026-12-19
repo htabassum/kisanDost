@@ -5,21 +5,70 @@ Cultural Control First: Inspect fields early morning. Stop excessive urea fertil
 Generic Chemical Salt (Khad-Shop Slip): Propiconazole 25% EC (or Tebuconazole) — ONLY if >10% leaf area is affected and wind speed is below 20 km/h.
 Helpline: Punjab Agriculture Helpline 0800-17000.
 
-ADVISORY 02: COTTON LEAF CURL VIRUS & WHITEFLY (KAPAS KA MAROR ROG / SUFAID MAKHI)
+ADVISORY 02: WHEAT APHID / TELA (GANDUM KA TELA)
+Crop: Wheat (Gandum)
+Symptoms: Clusters of small green or dark aphids sucking sap from wheat ears (sitta) and upper leaves during February–March, causing sticky honeydew and shriveled grains.
+Cultural Control First: Do NOT rush to spray chemical insecticides—conserve natural predators like Ladybird Beetles (Choti Lal Bhundi) and Chrysoperla, which eat aphids naturally. Spray plain water with high pressure on field borders first.
+Generic Chemical Salt (Khad-Shop Slip): Imidacloprid 20% SL or Thiamethoxam 25% WG — ONLY on field borders if aphid population exceeds 10–15 per tiller and beneficial beetles are absent.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 03: WHEAT LOOSE SMUT (GANDUM KA KANGIARI / KALA SITTA)
+Crop: Wheat (Gandum)
+Symptoms: Wheat ears turn into a black powdery mass of fungal spores instead of healthy grains at heading stage.
+Cultural Control First: Standing crop foliar sprays DO NOT cure loose smut. Carefully cover affected black ears with a plastic bag before spores blow in the wind, uproot the infected plants, and burn or bury them deep. Use certified, fungicide-treated seed for next sowing.
+Generic Chemical Salt (Khad-Shop Slip): None for standing crop (Next season seed treatment only: Carboxin + Thiram or Tebuconazole seed dresser).
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 04: COTTON LEAF CURL VIRUS & WHITEFLY (KAPAS KA MAROR ROG / SUFAID MAKHI)
 Crop: Cotton (Kapas)
 Symptoms: Upward or downward curling of leaves, thickened dark veins, small leaf-like growths (enations) under leaves, accompanied by whitefly (Sufaid Makhi) on leaf undersides.
 Cultural Control First: Uproot and bury early virus-infected plants immediately. Install 8–10 yellow sticky traps per acre. Keep field borders free of host weeds.
 Generic Chemical Salt (Khad-Shop Slip): Pyriproxyfen 10.8% EC or Acetamiprid 20% SP (for whitefly vector control; never spray banned broad-spectrum mixes).
 Helpline: Punjab Agriculture Helpline 0800-17000.
 
-ADVISORY 03: RICE STEM BORER (CHAWAL / DHAN KI SUNDI)
+ADVISORY 05: COTTON PINK BOLLWORM (KAPAS KI GULABI SUNDI)
+Crop: Cotton (Kapas)
+Symptoms: Rosette-shaped flowers that fail to open properly, stained lint inside cotton bolls, and tiny pink larvae feeding on seeds inside unopened bolls.
+Cultural Control First: Install 5–6 pheromone traps (PB-Rope / Gossyplure) per acre to monitor moths. Pick and destroy rosette flowers early, and graze goats/sheep on leftover cotton sticks after final picking.
+Generic Chemical Salt (Khad-Shop Slip): Emamectin Benzoate 1.9% EC or Spinetoram 12% SC — apply ONLY when trap catch crosses 8–10 moths/night or >5% green bolls show live larvae.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 06: COTTON BOLL ROT & PRE-RAIN MANAGEMENT (TINDON KA GALNA)
+Crop: Cotton (Kapas)
+Symptoms: Water-soaked dark brown or black spots on green cotton bolls, rotting lint, and premature boll drop during humid weather or heavy monsoon rain.
+Cultural Control First: Drain excess rainwater from cotton fields immediately. Avoid late-season heavy irrigation and excessive nitrogen fertilizer which create dense, humid canopy conditions.
+Generic Chemical Salt (Khad-Shop Slip): Copper Oxychloride 50% WP — apply only after rain stops if secondary fungal boll rot is spreading.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 07: RICE STEM BORER (CHAWAL / DHAN KI SUNDI)
 Crop: Rice (Chawal / Dhan)
 Symptoms: Drying and browning of central shoot ("dead heart") in young paddy plants, or empty white panicles ("white heads") during grain filling.
 Cultural Control First: Drain standing water from the paddy field for 3–4 days to expose and disrupt larvae. Use pheromone traps and avoid burning rice stubble.
 Generic Chemical Salt (Khad-Shop Slip): Cartap Hydrochloride 4% G or Fipronil 0.3% G (apply only when pest crosses Economic Threshold Level).
 Helpline: Punjab Agriculture Helpline 0800-17000.
 
-ADVISORY 04: POST-HARVEST SPOILAGE & HEATWAVE COOLING (PHAL AUR SABZI KI HIFAZAT)
+ADVISORY 08: RICE LEAF FOLDER (CHAWAL KA PATTA LAPET SUNDI)
+Crop: Rice (Chawal / Dhan)
+Symptoms: Rice leaves folded longitudinally into tubes with white papery scraped streaks where green chlorophyll has been eaten by small green caterpillars.
+Cultural Control First: Drag a rope across the paddy canopy in the morning to dislodge larvae into standing water, and avoid excessive urea fertilizer which attracts leaf folder moths.
+Generic Chemical Salt (Khad-Shop Slip): Cartap Hydrochloride 50% SP or Chlorantraniliprole 20% SC — ONLY if >10% damaged leaves are observed before grain filling.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 09: RICE BACTERIAL LEAF BLIGHT (DHAN KA Jhulsa / BLB)
+Crop: Rice (Chawal / Dhan)
+Symptoms: Yellow-orange wavy stripes starting from leaf tips and margins, turning straw-colored and drying up rapidly after windstorms and rain.
+Cultural Control First: Drain field water immediately for 4–5 days and stop all nitrogen (urea) fertilizer completely. Chemical fungicides do NOT control bacterial blight.
+Generic Chemical Salt (Khad-Shop Slip): None required — chemical sprays are ineffective against Bacterial Leaf Blight; rely on water drainage and potash balance.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 10: FRUIT FLY IN FRUITS & VEGETABLES (PHAL AUR SABZI KI MAKHI)
+Crop: Mango, Guava, Citrus, Melon, Bitter Gourd, Tomato (Fruits & Vegetables)
+Symptoms: Small puncture marks with oozing sap on ripening fruits/gourds, internal maggots, and premature fruit drop before harvest.
+Cultural Control First: Collect and bury all fallen infested fruits deep in soil daily. Install 4–6 Methyl Eugenol pheromone traps per acre for orchards and Cue-Lure traps for cucurbit vegetables (Karela/Tinda).
+Generic Chemical Salt (Khad-Shop Slip): Spinosad + Protein Hydrolysate bait spot-spray (or Methyl Eugenol trap lures — avoid full-cover toxic sprays near harvest).
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 11: POST-HARVEST SPOILAGE & HEATWAVE COOLING (PHAL AUR SABZI KI HIFAZAT)
 Crop: Vegetables, Fruits, Tomato, Mango, Potato, Harvested Grain (Post-Harvest & Heatwave)
 Symptoms: Afternoon leaf wilting, cracked dry soil, rapid rotting/bruising of harvested fruits and vegetables in non-ventilated sacks during high heat (>38°C) or pre-rain humidity.
 Cultural Control First: Harvest early morning before 9 AM. Never pack warm produce in airtight plastic sacks—use ventilated plastic crates. Store perishable produce in a Zero-Energy Evaporative Cool Chamber (double-wall brick chamber filled with wet sand) to drop temperature by 10–15°C and cut 30–40% mandi spoilage. Irrigate standing crops early morning or late evening only.
