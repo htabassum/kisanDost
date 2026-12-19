@@ -23,11 +23,13 @@ if os.path.exists("styles.css"):
         st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
 def clean_urdu_text(text: str) -> str:
-    """Replaces en-dashes and English units in Urdu RTL text so no '?' or flipped numbers appear."""
+    """Removes stray '?' between numbers and converts dashes/°C/units into clean Urdu."""
     if not text:
         return ""
-    text = re.sub(r"(\d+)\s*[–—\-؟]\s*(\d+)", r"\1 سے \2", text)
+    text = re.sub(r"(\d+)\s*[\u2010-\u2015\-\?؟]\s*(\d+)", r"\1 سے \2", text)
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*°\s*[Cc]", r"\1 ڈگری سینٹی گریڈ", text)
     text = text.replace("km/h", "کلومیٹر فی گھنٹہ").replace(">", "زیادہ از ").replace("<", "کم از ")
+    text = text.replace("\ufffd", "")
     return text
 
 def format_steps_html(text: str, is_urdu: bool = False) -> str:
@@ -54,12 +56,12 @@ UI = {
         "crop_col_head": "فصل منتخب کریں",
         "step2_num": "٢",
         "issue_col_head": "اس فصل کا مسئلہ منتخب کریں",
-        "input_sec": "یا اپنا مسئلہ خود بتائیں",
-        "btn_text": "⌨️ لکھ کر بتائیں",
+        "input_sec": "یا اپنا مسئلہ خود بتائیں (نیا سوال لکھیں، بولیں یا تصویر لگائیں)",
+        "btn_text": "⌨️ نیا سوال لکھیں",
         "btn_voice": "🎙️ اردو / پنجابی آواز",
         "btn_photo": "📸 پتے / فصل کی تصویر",
-        "query_lbl": "منتخب کردہ یا لکھا ہوا مسئلہ:",
-        "query_ph": "اوپر سے فصل اور مسئلہ منتخب کریں یا اپنا سوال یہاں لکھیں...",
+        "query_lbl": "آپ کا سوال / منتخب کردہ مسئلہ:",
+        "query_ph": "یہاں اپنی فصل کا مسئلہ لکھیں یا اوپر سے کوئی مسئلہ منتخب کریں...",
         "run_btn": "🌾 زرعی مشورہ حاصل کریں",
         "spinner": "موسم اور سرکاری ہدایات کے مطابق مشورہ تیار ہو رہا ہے...",
         "clarify_head": "⚠️ وضاحت درکار ہے: غلط اسپرے سے بچنے کے لیے ان سوالات کے جواب دیں",
@@ -83,12 +85,12 @@ UI = {
         "crop_col_head": "Select Crop",
         "step2_num": "2",
         "issue_col_head": "Select Issue for This Crop",
-        "input_sec": "Or Describe Your Problem",
-        "btn_text": "⌨️ Write Text",
+        "input_sec": "Or Describe Your Own Problem (Write, Speak, or Upload Photo)",
+        "btn_text": "⌨️ Write New Question",
         "btn_voice": "🎙️ Speak Voice Note",
         "btn_photo": "📸 Upload Crop Photo",
-        "query_lbl": "Selected or Typed Crop Problem:",
-        "query_ph": "Select a crop and issue above or type your question here...",
+        "query_lbl": "Your Question / Selected Crop Issue:",
+        "query_ph": "Type your crop problem here or pick an issue above...",
         "run_btn": "🌾 Get Crop & Weather Advice",
         "spinner": "Preparing weather-aware advice from verified Punjab Agriculture guidelines...",
         "clarify_head": "⚠️ Quick Clarification Needed: Answer 2–3 Questions First",
@@ -158,7 +160,7 @@ CROP_CATALOG = {
     },
 }
 
-# 3. SESSION STATE (SINGLE-CLICK WIDGET KEY BINDING)
+# 3. SESSION STATE
 for key, val in {
     "ui_lang": "Urdu",
     "district_key": "multan",
@@ -175,7 +177,7 @@ lang = st.session_state.ui_lang
 is_ur = lang == "Urdu"
 T = UI[lang]
 
-# 4. SIDEBAR (SINGLE-CLICK DISTRICT SELECTOR VIA KEY="district_key")
+# 4. SIDEBAR
 with st.sidebar:
     st.header("⚙️ ترتیبات" if is_ur else "⚙️ Settings")
     default_key = st.secrets.get("GROQ_API_KEY", "") if hasattr(st, "secrets") else ""
@@ -346,7 +348,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 8. SIDE-BY-SIDE CROP & 4 ISSUES
+# 8. SIDE-BY-SIDE CROP & 4 ISSUES (QUICK PRESET MENU)
 current_catalog = CROP_CATALOG[lang]
 crop_names = list(current_catalog.keys())
 active_crop_name = crop_names[st.session_state.crop_idx]
@@ -394,6 +396,7 @@ with issues_col:
         else:
             if st.button(d_label, key=f"dis_{lang}_{st.session_state.crop_idx}_{idx}", type="secondary", use_container_width=True):
                 st.session_state.issue_idx = idx
+                st.session_state.active_mode = "preset"
                 st.session_state.query_text = d_prompt
                 st.session_state.workflow_out = None
                 st.rerun()
@@ -401,13 +404,14 @@ with issues_col:
     if judge_mode:
         if st.button(T["vague_btn"], key="judge_vague_btn", use_container_width=True):
             st.session_state.issue_idx = None
+            st.session_state.active_mode = "text"
             st.session_state.query_text = "میری فصل کے پتے عجیب ہو رہے ہیں۔" if is_ur else "My crop leaves look weird."
             st.session_state.workflow_out = None
             st.rerun()
 
 st.markdown("---")
 
-# 9. ALTERNATIVE INPUT METHODS
+# 9. CUSTOM INPUT METHODS (CLICKING WRITE / VOICE / PHOTO CLEARS OLD PRESET SELECTION)
 st.markdown(
     f"<h3 dir='{'rtl' if is_ur else 'ltr'}' style='text-align:{'right' if is_ur else 'left'}; color:#1b2e23;'>{T['input_sec']}</h3>",
     unsafe_allow_html=True,
@@ -420,6 +424,9 @@ with m1:
         use_container_width=True,
     ):
         st.session_state.active_mode = "text"
+        st.session_state.issue_idx = None
+        st.session_state.query_text = ""
+        st.session_state.workflow_out = None
         st.rerun()
 with m2:
     if st.button(
@@ -428,6 +435,9 @@ with m2:
         use_container_width=True,
     ):
         st.session_state.active_mode = "voice"
+        st.session_state.issue_idx = None
+        st.session_state.query_text = ""
+        st.session_state.workflow_out = None
         st.rerun()
 with m3:
     if st.button(
@@ -436,10 +446,13 @@ with m3:
         use_container_width=True,
     ):
         st.session_state.active_mode = "photo"
+        st.session_state.issue_idx = None
+        st.session_state.query_text = ""
+        st.session_state.workflow_out = None
         st.rerun()
 
 if st.session_state.active_mode == "voice":
-    st.info("🎙️ مائیکروفون بٹن دبا کر اردو میں بولیں" if is_ur else "🎙️ Tap the microphone below to speak in English:")
+    st.info("🎙️ مائیکروفون بٹن دبا کر اردو میں بولیں، پھر نیچے 'آواز کو تحریر میں بدلیں' دبائیں" if is_ur else "🎙️ Tap the microphone below to speak, then click 'Transcribe Voice':")
     audio_note = st.audio_input("Record Voice Note")
     if audio_note is not None and st.button("🎧 آواز کو تحریر میں بدلیں" if is_ur else "🎧 Transcribe Voice", type="primary"):
         if force_offline or not groq_api_key:
@@ -455,7 +468,7 @@ if st.session_state.active_mode == "voice":
                     st.error(f"Voice error: {e}")
 
 elif st.session_state.active_mode == "photo":
-    st.info("📸 پتے، پھل یا سبزی کی تصویر اپ لوڈ کریں" if is_ur else "📸 Upload a photo of the affected leaf, fruit, or crop:")
+    st.info("📸 پتے، پھل یا سبزی کی تصویر اپ لوڈ کریں، پھر 'تصویر چیک کریں' دبائیں" if is_ur else "📸 Upload a photo of the affected leaf, fruit, or crop, then click 'Analyze Photo':")
     photo_file = st.file_uploader("Upload Photo", type=["jpg", "jpeg", "png", "webp"])
     if photo_file is not None:
         p_col1, p_col2 = st.columns([1, 2])
@@ -603,7 +616,6 @@ if out:
         salt_str = str(out.get("generic_salt_en", "")).lower()
         no_chem = (not chem_needed) or ("none" in salt_str) or ("do not buy" in salt_str)
 
-        # URDU MODE: Balanced 2-Column Action Cards + Full-Width Official Buying Slip + Download Button
         if is_ur:
             col_roman, col_urdu = st.columns(2)
             with col_urdu:
@@ -672,7 +684,6 @@ if out:
                     mime="text/plain",
                 )
 
-        # ENGLISH MODE: Full-Width Clean English Action Plan + Official Generic Salt Slip + Download Button
         else:
             en_steps = format_steps_html(out.get("extension_officer_brief_en", ""), is_urdu=False)
             st.markdown(
