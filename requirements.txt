@@ -1,5 +1,6 @@
-streamlit>=1.41.0
-groq>=0.15.0
-scikit-learn>=1.5.0
-pypdf>=5.1.0
-requests>=2.32.0
+streamlit
+groq
+scikit-learn
+pypdf
+requests
+Pillow
