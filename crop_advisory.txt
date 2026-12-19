@@ -1,0 +1,27 @@
+ADVISORY 01: WHEAT YELLOW RUST (GANDUM KA PEELA KUNGI)
+Crop: Wheat (Gandum)
+Symptoms: Yellow-orange powdery stripes arranged in rows on wheat leaves, stunted growth, and shriveled grains during cool, humid weather in Punjab.
+Cultural Control First: Inspect fields early morning. Stop excessive urea fertilizer immediately as nitrogen worsens fungal spread. Remove infected weeds along field borders.
+Generic Chemical Salt (Khad-Shop Slip): Propiconazole 25% EC (or Tebuconazole) — ONLY if >10% leaf area is affected and wind speed is below 20 km/h.
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 02: COTTON LEAF CURL VIRUS & WHITEFLY (KAPAS KA MAROR ROG / SUFAID MAKHI)
+Crop: Cotton (Kapas)
+Symptoms: Upward or downward curling of leaves, thickened dark veins, small leaf-like growths (enations) under leaves, accompanied by whitefly (Sufaid Makhi) on leaf undersides.
+Cultural Control First: Uproot and bury early virus-infected plants immediately. Install 8–10 yellow sticky traps per acre. Keep field borders free of host weeds.
+Generic Chemical Salt (Khad-Shop Slip): Pyriproxyfen 10.8% EC or Acetamiprid 20% SP (for whitefly vector control; never spray banned broad-spectrum mixes).
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 03: RICE STEM BORER (CHAWAL / DHAN KI SUNDI)
+Crop: Rice (Chawal / Dhan)
+Symptoms: Drying and browning of central shoot ("dead heart") in young paddy plants, or empty white panicles ("white heads") during grain filling.
+Cultural Control First: Drain standing water from the paddy field for 3–4 days to expose and disrupt larvae. Use pheromone traps and avoid burning rice stubble.
+Generic Chemical Salt (Khad-Shop Slip): Cartap Hydrochloride 4% G or Fipronil 0.3% G (apply only when pest crosses Economic Threshold Level).
+Helpline: Punjab Agriculture Helpline 0800-17000.
+
+ADVISORY 04: POST-HARVEST SPOILAGE & HEATWAVE COOLING (PHAL AUR SABZI KI HIFAZAT)
+Crop: Vegetables, Fruits, Tomato, Mango, Potato, Harvested Grain (Post-Harvest & Heatwave)
+Symptoms: Afternoon leaf wilting, cracked dry soil, rapid rotting/bruising of harvested fruits and vegetables in non-ventilated sacks during high heat (>38°C) or pre-rain humidity.
+Cultural Control First: Harvest early morning before 9 AM. Never pack warm produce in airtight plastic sacks—use ventilated plastic crates. Store perishable produce in a Zero-Energy Evaporative Cool Chamber (double-wall brick chamber filled with wet sand) to drop temperature by 10–15°C and cut 30–40% mandi spoilage. Irrigate standing crops early morning or late evening only.
+Generic Chemical Salt (Khad-Shop Slip): None required (100% non-chemical post-harvest cooling & ventilated crate handling).
+Helpline: Punjab Agriculture Helpline 0800-17000.
