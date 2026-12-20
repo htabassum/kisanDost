@@ -2,7 +2,12 @@ import os
 import re
 import json
 import streamlit as st
-from tools import PUNJAB_DISTRICTS, weather_function_tool, get_all_knowledge_chunks
+from tools import (
+    PUNJAB_DISTRICTS,
+    weather_function_tool,
+    get_all_knowledge_chunks,
+    extract_pdf_chunks,
+)
 from workflow import (
     transliterate_to_urdu,
     transcribe_voice_note,
@@ -164,6 +169,19 @@ CROP_CATALOG = {
     },
 }
 
+# BILINGUAL URDU OFFLINE POCKET CARDS (FOR ZERO-INTERNET VILLAGES)
+URDU_OFFLINE_CARDS = [
+    "🌾 گندم — پیلا کنگی (پتوں پر پیلی دھاریاں)\nعلامات: پتوں پر پیلا پاؤڈر اور دھاریاں۔\nغیر کیمیائی حل: یوریا کھاد فوری بند کریں اور کھیت کے کناروں سے جڑی بوٹیاں تلف کریں۔\nمستند زرعی سالٹ: پروپیکونازول (Propiconazole 25% EC) صرف 10% سے زیادہ حملہ ہونے پر اور تیز ہوا نہ ہو۔\nہیلپ لائن: 0800-17000",
+    "🌾 گندم — گندم کا تیلا (سِٹوں پر کیڑا)\nعلامات: سِٹوں اور پتوں پر سبز یا کالا تیلا۔\nغیر کیمیائی حل: فوری زہر اسپرے نہ کریں، دوست کیڑے (لیڈی برڈ بھونڈی) محفوظ رکھیں اور کھیت کے کناروں پر سادہ پانی کا پریشر اسپرے کریں۔\nمستند زرعی سالٹ: امیڈاکلوپرڈ (Imidacloprid 20% SL) صرف شدید حملے کی صورت میں۔\nہیلپ لائن: 0800-17000",
+    "🌾 گندم — کانگیاری (کالا سِٹہ)\nعلامات: سِٹے کالے پاؤڈر میں بدل جانا۔\nحل: کھڑی فصل پر کوئی اسپرے اثر نہیں کرتا۔ متاثرہ سِٹوں پر پلاسٹک تھیلی چڑھا کر پودا جڑ سمیت اکھاڑیں اور جلا دیں یا گہرا دبا دیں۔\nہیلپ لائن: 0800-17000",
+    "🌿 کپاس — سفید مکھی اور مروڑ روگ\nعلامات: پتوں کا اوپر مڑنا اور نیچے سفید مکھی۔\nغیر کیمیائی حل: شروع میں متاثرہ پودے اکھاڑ کر دبا دیں، فی ایکڑ 8 سے 10 پیلے چپکنے والے کارڈ لگائیں۔\nمستند زرعی سالٹ: پائری پروکسی فن (Pyriproxyfen 10.8% EC) یا ایسیٹامیپرڈ (Acetamiprid 20% SP)۔\nہیلپ لائن: 0800-17000",
+    "🌿 کپاس — گلابی سنڈی\nعلامات: پھولوں کا بند رہنا اور ٹینڈوں میں گلابی سنڈی۔\nغیر کیمیائی حل: فی ایکڑ 5 سے 6 جنسی پھندے لگائیں اور چنائی کے بعد چھڑیوں پر بھیڑ بکریاں چرائیں۔\nمستند زرعی سالٹ: ایمامیکٹن بینزویٹ (Emamectin Benzoate 1.9% EC)۔\nہیلپ لائن: 0800-17000",
+    "🌿 کپاس — بارش سے ٹینڈوں کا گلنا\nعلامات: نمی اور بارش سے ٹینڈوں پر سیاہ دھبے اور گلنا۔\nغیر کیمیائی حل: کھیت سے فالتو بارش کا پانی فوری نکالیں اور یوریا کھاد روک دیں۔\nمستند زرعی سالٹ: کاپر آکسی کلورائیڈ (Copper Oxychloride 50% WP) بارش رکنے کے بعد۔\nہیلپ لائن: 0800-17000",
+    "🍚 چاول — دھان کی سنڈی اور پتا لپیٹ سنڈی\nعلامات: درمیانی کونپل سوکھنا یا پتوں کا لپٹنا۔\nغیر کیمیائی حل: کھیت سے 3 سے 4 دن پانی خشک کریں، صبح کے وقت فصل پر رسی پھیریں اور یوریا کم رکھیں۔\nمستند زرعی سالٹ: کارٹاپ ہائیڈروکلورائیڈ (Cartap Hydrochloride)۔\nہیلپ لائن: 0800-17000",
+    "🍚 چاول — پتوں کا جھلساؤ (BLB)\nعلامات: پتوں کے کناروں سے پیلا اور خشک ہونا۔\nحل: کیمیائی اسپرے بے اثر ہے۔ کھیت کا پانی 4 سے 5 دن کے لیے نکال دیں اور یوریا کھاد مکمل بند کر دیں۔\nہیلپ لائن: 0800-17000",
+    "🥭 پھل و سبزیاں — پھل کی مکھی اور بعد از برداشت حفاظت\nعلامات: پھل میں سوراخ یا گرمی میں سبزیوں کا گلنا۔\nغیر کیمیائی حل: گرے ہوئے پھل روزانہ زمین میں دبائیں، میتھائل یوجینول پھندے لگائیں، صبح 9 بجے سے پہلے تڑائی کریں اور ہوا دار کریٹ استعمال کریں۔\nہیلپ لائن: 0800-17000",
+]
+
 # 3. SESSION STATE
 for key, val in {
     "ui_lang": "Urdu",
@@ -232,27 +250,39 @@ with st.sidebar:
     )
 
     kb_chunks = get_all_knowledge_chunks(govt_pdfs)
+    offline_data = (URDU_OFFLINE_CARDS + extract_pdf_chunks(govt_pdfs)) if is_ur else kb_chunks
     offline_html = f"""<!DOCTYPE html>
-<html lang="ur">
+<html lang="{'ur' if is_ur else 'en'}" dir="{'rtl' if is_ur else 'ltr'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kisan-Dost Offline Pocket App</title>
+<title>{'کسان دوست — آف لائن پاکٹ گائیڈ' if is_ur else 'Kisan-Dost Offline Pocket App'}</title>
 <style>
-body {{ font-family: sans-serif; background: #f6f3eb; color: #1b2e23; padding: 18px; }}
+body {{ font-family: sans-serif; background: #f6f3eb; color: #1b2e23; padding: 18px; line-height: 1.85; }}
 h2 {{ color: #065f46; }}
+.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }}
+.chip {{ background: #047857; color: #ffffff; border: none; border-radius: 999px; padding: 8px 15px; font-size: 14px; font-weight: bold; cursor: pointer; }}
+.chip:hover {{ background: #065f46; }}
 input {{ width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 2px solid #047857; font-size: 16px; margin-bottom: 14px; background: #ffffff; color: #1b2e23; }}
-.card {{ background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; white-space: pre-wrap; line-height: 1.6; }}
+.card {{ background: #ffffff; border: 1.5px solid #059669; border-radius: 12px; padding: 14px; margin-bottom: 12px; white-space: pre-wrap; font-size: 16px; }}
 </style>
 </head>
 <body>
-<h2>🌾 Kisan-Dost (کسان دوست) — Offline Village Guide</h2>
-<p>Punjab Agriculture Helpline: <strong>0800-17000</strong></p>
-<input type="text" id="q" onkeyup="f()" placeholder="Search crop / فصل تلاش کریں (Wheat, Cotton, Rice, Post-Harvest)...">
+<h2>🌾 {'کسان دوست — بغیر انٹرنیٹ دیہی گائیڈ' if is_ur else 'Kisan-Dost (کسان دوست) — Offline Village Guide'}</h2>
+<p>{'سرکاری زرعی ہیلپ لائن:' if is_ur else 'Punjab Agriculture Helpline:'} <strong>0800-17000</strong></p>
+<div class="chips">
+  <button class="chip" onclick="setQ('')">{'سب فصلیں' if is_ur else 'All Crops'}</button>
+  <button class="chip" onclick="setQ('{'گندم' if is_ur else 'wheat'}')">{'🌾 گندم' if is_ur else '🌾 Wheat'}</button>
+  <button class="chip" onclick="setQ('{'کپاس' if is_ur else 'cotton'}')">{'🌿 کپاس' if is_ur else '🌿 Cotton'}</button>
+  <button class="chip" onclick="setQ('{'چاول' if is_ur else 'rice'}')">{'🍚 چاول' if is_ur else '🍚 Rice'}</button>
+  <button class="chip" onclick="setQ('{'پھل' if is_ur else 'fruit'}')">{'🥭 پھل و سبزیاں' if is_ur else '🥭 Fruits & Veg'}</button>
+</div>
+<input type="text" id="q" onkeyup="f()" placeholder="{'فصل تلاش کریں یا اوپر بٹن دبائیں...' if is_ur else 'Search crop or tap a button above...'}">
 <div id="out"></div>
 <script>
-const data = {json.dumps(kb_chunks)};
+const data = {json.dumps(offline_data, ensure_ascii=False)};
 function render(list) {{ document.getElementById('out').innerHTML = list.map(x => `<div class="card">${{x}}</div>`).join(''); }}
+function setQ(val) {{ document.getElementById('q').value = val; f(); }}
 function f() {{ const v = document.getElementById('q').value.toLowerCase(); render(data.filter(x => x.toLowerCase().includes(v))); }}
 render(data);
 </script>
@@ -261,7 +291,7 @@ render(data);
     st.download_button(
         "📥 آف لائن ایپ ڈاؤن لوڈ کریں" if is_ur else "📥 Download Offline HTML App",
         data=offline_html,
-        file_name="Kisan_Dost_Offline_Pocket.html",
+        file_name="Kisan_Dost_Offline_Pocket_UR.html" if is_ur else "Kisan_Dost_Offline_Pocket_EN.html",
         mime="text/html",
     )
 
@@ -540,34 +570,38 @@ def trigger_pipeline(input_str: str):
     if force_offline or not groq_api_key:
         st.session_state.workflow_out = offline_fallback(input_str, weather_info, uploaded_pdfs=govt_pdfs)
     else:
-        with st.spinner(T["spinner"]):
-            if judge_mode:
-                progress = st.progress(5)
-                with st.status("Running 5-Stage Agentic & Corrective RAG Workflow...", expanded=True) as status_box:
+        try:
+            with st.spinner(T["spinner"]):
+                if judge_mode:
+                    progress = st.progress(5)
+                    with st.status("Running 5-Stage Agentic & Corrective RAG Workflow...", expanded=True) as status_box:
+                        out = run_5_stage_workflow(
+                            api_key=groq_api_key,
+                            query_text=input_str,
+                            district=PUNJAB_DISTRICTS[chosen_dist_key]["en"],
+                            weather_info=weather_info,
+                            status_box=status_box,
+                            progress_bar=progress,
+                            model_name=selected_model,
+                            govt_pdfs=govt_pdfs,
+                        )
+                        status_box.update(label="✅ Workflow Complete!", state="complete", expanded=False)
+                else:
+                    dummy = SilentTracker()
                     out = run_5_stage_workflow(
                         api_key=groq_api_key,
                         query_text=input_str,
                         district=PUNJAB_DISTRICTS[chosen_dist_key]["en"],
                         weather_info=weather_info,
-                        status_box=status_box,
-                        progress_bar=progress,
+                        status_box=dummy,
+                        progress_bar=dummy,
                         model_name=selected_model,
                         govt_pdfs=govt_pdfs,
                     )
-                    status_box.update(label="✅ Workflow Complete!", state="complete", expanded=False)
-            else:
-                dummy = SilentTracker()
-                out = run_5_stage_workflow(
-                    api_key=groq_api_key,
-                    query_text=input_str,
-                    district=PUNJAB_DISTRICTS[chosen_dist_key]["en"],
-                    weather_info=weather_info,
-                    status_box=dummy,
-                    progress_bar=dummy,
-                    model_name=selected_model,
-                    govt_pdfs=govt_pdfs,
-                )
-        st.session_state.workflow_out = out
+            st.session_state.workflow_out = out
+        except Exception:
+            # Automatic zero-internet / API outage fallback
+            st.session_state.workflow_out = offline_fallback(input_str, weather_info, uploaded_pdfs=govt_pdfs)
 
 if st.button(T["run_btn"], type="primary", use_container_width=True):
     if not edited_query.strip():
@@ -576,7 +610,10 @@ if st.button(T["run_btn"], type="primary", use_container_width=True):
         try:
             query_to_run = edited_query.strip()
             if is_ur and not force_offline and groq_api_key and re.search(r"[a-zA-Z]{3,}", query_to_run):
-                query_to_run = transliterate_to_urdu(groq_api_key, query_to_run, model_name=selected_model)
+                try:
+                    query_to_run = transliterate_to_urdu(groq_api_key, query_to_run, model_name=selected_model)
+                except Exception:
+                    pass
             trigger_pipeline(query_to_run)
             st.rerun()
         except Exception as err:
@@ -603,7 +640,10 @@ if out:
             if user_reply.strip():
                 reply_clean = user_reply.strip()
                 if is_ur and not force_offline and groq_api_key and re.search(r"[a-zA-Z]{3,}", reply_clean):
-                    reply_clean = transliterate_to_urdu(groq_api_key, reply_clean, model_name=selected_model)
+                    try:
+                        reply_clean = transliterate_to_urdu(groq_api_key, reply_clean, model_name=selected_model)
+                    except Exception:
+                        pass
                 merged = f"{st.session_state.query_text} | جواب: {reply_clean}"
                 trigger_pipeline(merged)
                 st.rerun()
