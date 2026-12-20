@@ -250,7 +250,15 @@ with st.sidebar:
     )
 
     kb_chunks = get_all_knowledge_chunks(govt_pdfs)
-    offline_data = (URDU_OFFLINE_CARDS + extract_pdf_chunks(govt_pdfs)) if is_ur else kb_chunks
+    pdf_extra = extract_pdf_chunks(govt_pdfs)
+    offline_data = (URDU_OFFLINE_CARDS + pdf_extra) if is_ur else kb_chunks
+    has_pdf = len(pdf_extra) > 0
+    pdf_chip = (
+        f"""<button class="chip" onclick="filterCrop('[OFFICIAL GOVT PDF', this)">{'📄 سرکاری PDF ہدایات' if is_ur else '📄 Uploaded Govt PDF'}</button>"""
+        if has_pdf
+        else ""
+    )
+
     offline_html = f"""<!DOCTYPE html>
 <html lang="{'ur' if is_ur else 'en'}" dir="{'rtl' if is_ur else 'ltr'}">
 <head>
@@ -259,31 +267,40 @@ with st.sidebar:
 <title>{'کسان دوست — آف لائن پاکٹ گائیڈ' if is_ur else 'Kisan-Dost Offline Pocket App'}</title>
 <style>
 body {{ font-family: sans-serif; background: #f6f3eb; color: #1b2e23; padding: 18px; line-height: 1.85; }}
-h2 {{ color: #065f46; }}
-.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }}
-.chip {{ background: #047857; color: #ffffff; border: none; border-radius: 999px; padding: 8px 15px; font-size: 14px; font-weight: bold; cursor: pointer; }}
-.chip:hover {{ background: #065f46; }}
-input {{ width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 2px solid #047857; font-size: 16px; margin-bottom: 14px; background: #ffffff; color: #1b2e23; }}
-.card {{ background: #ffffff; border: 1.5px solid #059669; border-radius: 12px; padding: 14px; margin-bottom: 12px; white-space: pre-wrap; font-size: 16px; }}
+h2 {{ color: #065f46; margin-bottom: 6px; }}
+.chips {{ display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px 0; }}
+.chip {{ background: #ffffff; color: #065f46; border: 2px solid #047857; border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: bold; cursor: pointer; }}
+.chip.active, .chip:hover {{ background: #047857; color: #ffffff; }}
+.card {{ background: #ffffff; border: 1.5px solid #059669; border-radius: 12px; padding: 15px; margin-bottom: 12px; white-space: pre-wrap; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }}
 </style>
 </head>
 <body>
 <h2>🌾 {'کسان دوست — بغیر انٹرنیٹ دیہی گائیڈ' if is_ur else 'Kisan-Dost (کسان دوست) — Offline Village Guide'}</h2>
 <p>{'سرکاری زرعی ہیلپ لائن:' if is_ur else 'Punjab Agriculture Helpline:'} <strong>0800-17000</strong></p>
 <div class="chips">
-  <button class="chip" onclick="setQ('')">{'سب فصلیں' if is_ur else 'All Crops'}</button>
-  <button class="chip" onclick="setQ('{'گندم' if is_ur else 'wheat'}')">{'🌾 گندم' if is_ur else '🌾 Wheat'}</button>
-  <button class="chip" onclick="setQ('{'کپاس' if is_ur else 'cotton'}')">{'🌿 کپاس' if is_ur else '🌿 Cotton'}</button>
-  <button class="chip" onclick="setQ('{'چاول' if is_ur else 'rice'}')">{'🍚 چاول' if is_ur else '🍚 Rice'}</button>
-  <button class="chip" onclick="setQ('{'پھل' if is_ur else 'fruit'}')">{'🥭 پھل و سبزیاں' if is_ur else '🥭 Fruits & Veg'}</button>
+  <button class="chip active" onclick="filterCrop('', this)">{'سب فصلیں' if is_ur else 'All Crops'}</button>
+  <button class="chip" onclick="filterCrop('{'گندم' if is_ur else 'wheat'}', this)">{'🌾 گندم' if is_ur else '🌾 Wheat'}</button>
+  <button class="chip" onclick="filterCrop('{'کپاس' if is_ur else 'cotton'}', this)">{'🌿 کپاس' if is_ur else '🌿 Cotton'}</button>
+  <button class="chip" onclick="filterCrop('{'چاول' if is_ur else 'rice'}', this)">{'🍚 چاول' if is_ur else '🍚 Rice'}</button>
+  <button class="chip" onclick="filterCrop('{'پھل' if is_ur else 'fruit'}', this)">{'🥭 پھل و سبزیاں' if is_ur else '🥭 Fruits & Veg'}</button>
+  {pdf_chip}
 </div>
-<input type="text" id="q" onkeyup="f()" placeholder="{'فصل تلاش کریں یا اوپر بٹن دبائیں...' if is_ur else 'Search crop or tap a button above...'}">
 <div id="out"></div>
 <script>
 const data = {json.dumps(offline_data, ensure_ascii=False)};
-function render(list) {{ document.getElementById('out').innerHTML = list.map(x => `<div class="card">${{x}}</div>`).join(''); }}
-function setQ(val) {{ document.getElementById('q').value = val; f(); }}
-function f() {{ const v = document.getElementById('q').value.toLowerCase(); render(data.filter(x => x.toLowerCase().includes(v))); }}
+function render(list) {{
+  document.getElementById('out').innerHTML = list.map(x => `<div class="card">${{x}}</div>`).join('');
+}}
+function filterCrop(keyword, btn) {{
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  if (!keyword) {{
+    render(data);
+  }} else {{
+    const k = keyword.toLowerCase();
+    render(data.filter(x => x.toLowerCase().includes(k)));
+  }}
+}}
 render(data);
 </script>
 </body>
@@ -600,7 +617,6 @@ def trigger_pipeline(input_str: str):
                     )
             st.session_state.workflow_out = out
         except Exception:
-            # Automatic zero-internet / API outage fallback
             st.session_state.workflow_out = offline_fallback(input_str, weather_info, uploaded_pdfs=govt_pdfs)
 
 if st.button(T["run_btn"], type="primary", use_container_width=True):
