@@ -59,7 +59,6 @@ def transcribe_voice_note(api_key: str, audio_bytes: bytes, stt_model: str = "wh
 
 def analyze_crop_photo(api_key: str, image_bytes: bytes, vision_model: str = "qwen/qwen3.8-27b", ui_lang: str = "Urdu") -> str:
     client = Groq(api_key=api_key)
-    # Resize image to max 512x512 JPEG so it stays well under Groq Free-tier token limits
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
     img.thumbnail((512, 512))
     buf = io.BytesIO()
@@ -111,7 +110,7 @@ def groq_json_call(client: Groq, prompt: str, model_name: str) -> dict:
 def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) -> dict:
     q_low = query_text.lower()
     if len(q_low.split()) < 3 and not any(
-        w in q_low for w in ["wheat", "gandum", "گندم", "cotton", "kapas", "کپاس", "rice", "chawal", "چاول", "rust", "peela", "maror", "sundi", "heat", "mango", "آم", "تیلا", "کالا", "سفید", "مروڑ", "سنڈی", "گرمی"]
+        w in q_low for w in ["wheat", "gandum", "گندم", "cotton", "kapas", "کپاس", "rice", "chawal", "چاول", "rust", "peela", "maror", "sundi", "heat", "mango", "آم", "تیلا", "کالا", "سفید", "مروڑ", "سنڈی", "گرمی", "پھل", "سبزی", "ٹماٹر"]
     ):
         return {
             "status": "NEEDS_CLARIFICATION",
@@ -127,7 +126,18 @@ def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) ->
             ],
         }
 
-    matched = vectorstore_tool(query_text, uploaded_pdfs=uploaded_pdfs, k=1)
+    ur_to_en_map = {
+        "گندم": "wheat", "پیلا": "yellow rust", "تیلا": "aphid tela", "کانگیاری": "loose smut", "کالا سٹہ": "loose smut", "یوریا": "wheat irrigation",
+        "کپاس": "cotton", "سفید مکھی": "whitefly", "مروڑ": "leaf curl virus", "گلابی سنڈی": "pink bollworm", "ٹینڈوں": "boll rot",
+        "چاول": "rice paddy", "دھان": "rice stem borer", "کونپل": "stem borer", "لپیٹ": "leaf folder", "جھلساؤ": "bacterial leaf blight",
+        "آم": "mango fruit fly", "پھل": "fruit fly", "سبزی": "post-harvest vegetables", "گرمی": "heatwave post-harvest", "پیکنگ": "post-harvest crate",
+    }
+    search_q = query_text
+    for ur_word, en_word in ur_to_en_map.items():
+        if ur_word in query_text:
+            search_q += f" {en_word}"
+
+    matched = vectorstore_tool(search_q, uploaded_pdfs=uploaded_pdfs, k=1)
     is_non_chem = "none required" in matched.lower()
     return {
         "status": "COMPLETE",
@@ -136,10 +146,10 @@ def offline_fallback(query_text: str, weather_info: dict, uploaded_pdfs=None) ->
         "correction_note": "Served directly from verified offline Punjab Agriculture rulebook.",
         "chemical_needed": not is_non_chem,
         "extension_officer_brief_en": f"**[OFFLINE MODE]** Query: *{query_text}*\n\n**Weather:** {weather_info['summary']}\n\n{matched}",
-        "farmer_advice_urdu": "انٹرنیٹ دستیاب نہیں ہے۔ محفوظ شدہ سرکاری محکمہ زراعت کی ہدایات کے مطابق پہلے غیر کیمیائی طریقے اپنائیں، مہنگے برانڈز کے بجائے صرف مستند زرعی سالٹ خریدیں، یا مفت ہیلپ لائن 17000-0800 پر رابطہ کریں۔",
-        "farmer_advice_roman_urdu": "Internet dastiyab nahi hai. Mehfooz shuda sarkari hidayat par amal karein, mehnge brands ke bajaye sirf mustanad generic salt khareedein, ya Punjab Agri Helpline 0800-17000 par rabta karein.",
+        "farmer_advice_urdu": f"آف لائن سرکاری ریکارڈ کے مطابق متعلقہ ہدایات:\n\n{matched}\n\nمزید رہنمائی کے لیے محکمہ زراعت پنجاب کی مفت ہیلپ لائن 17000-0800 پر رابطہ کریں۔",
+        "farmer_advice_roman_urdu": f"Offline sarkari record ke mutabiq mutaliqa hidayat:\n\n{matched}\n\nPunjab Agri Helpline 0800-17000 par rabta karein.",
         "generic_salt_en": "None Required (Non-chemical cultural/cooling control)" if is_non_chem else "See verified rulebook above (Verify with Helpline 0800-17000)",
-        "generic_salt_ur": "کوئی اسپرے یا دوائی درکار نہیں" if is_non_chem else "مستند زرعی سالٹ (خریداری سے پہلے ہیلپ لائن 17000-0800 سے تصدیق کریں)",
+        "generic_salt_ur": "کوئی اسپرے یا دوائی درکار نہیں" if is_non_chem else "مستند زرعی سالٹ (اوپر درج ہدایت دیکھیں یا ہیلپ لائن 17000-0800 سے تصدیق کریں)",
         "dosage_note_en": "Never spray during high wind (>25 km/h) or before rain.",
         "dosage_note_ur": "تیز ہوا یا بارش سے پہلے ہرگز اسپرے نہ کریں اور صبح سویرے کام کریں۔",
         "raw_docs": matched,
